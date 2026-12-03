@@ -28,3 +28,19 @@ export function classifyLocally(text: string, ctx: { today: string; sel: string 
     .trim();
   return { texto, tipo, data, hora, prioridade };
 }
+
+/**
+ * Entrada digitada direto numa seção (botão "+"): o tipo é o da seção, não o adivinhado.
+ * Data e prioridade continuam sendo lidas do texto. A hora só vira horário em eventos;
+ * em tarefas e notas ela fica no texto ("Ligar às 14h" continua "Ligar às 14h").
+ */
+export function parseForSection(text: string, tipo: Tipo, ctx: { today: string; sel: string }): ParsedItem {
+  const base = classifyLocally(text, ctx);
+  if (tipo === 'Evento') return { ...base, tipo };
+  const texto = text
+    .replace(/(?<!\p{L})(amanh[ãa]|urgente|importante)(?!\p{L})/giu, '')
+    .replace(/!$/, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  return { ...base, tipo, texto, hora: '' };
+}

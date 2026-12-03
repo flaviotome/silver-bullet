@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classifyLocally } from './heuristic';
+import { classifyLocally, parseForSection } from './heuristic';
 
 const ctx = { today: '2026-12-03', sel: '2026-12-03' };
 
@@ -33,5 +33,24 @@ describe('classifyLocally', () => {
 
   it('palavras de compromisso viram evento mesmo sem hora', () => {
     expect(classifyLocally('Consulta com a nutricionista', ctx).tipo).toBe('Evento');
+  });
+});
+
+describe('parseForSection', () => {
+  it('usa o tipo da seção, mesmo quando a heurística diria outro', () => {
+    expect(parseForSection('Dentista', 'Nota', ctx)).toMatchObject({ tipo: 'Nota', texto: 'Dentista' });
+    expect(parseForSection('Ideia: app', 'Tarefa', ctx)).toMatchObject({ tipo: 'Tarefa', texto: 'Ideia: app' });
+  });
+
+  it('evento extrai a hora do texto', () => {
+    expect(parseForSection('Reunião 9:30', 'Evento', ctx)).toMatchObject({ tipo: 'Evento', texto: 'Reunião', hora: '09:30' });
+  });
+
+  it('tarefa e nota mantêm a hora no texto e não viram horário', () => {
+    expect(parseForSection('Ligar às 14h', 'Tarefa', ctx)).toMatchObject({ texto: 'Ligar às 14h', hora: '' });
+  });
+
+  it('data e prioridade continuam sendo lidas', () => {
+    expect(parseForSection('Pagar luz amanhã urgente', 'Tarefa', ctx)).toMatchObject({ texto: 'Pagar luz', data: '2026-12-04', prioridade: true });
   });
 });

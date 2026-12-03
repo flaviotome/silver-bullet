@@ -1,0 +1,32 @@
+/* Adicionar direto na seção: botão "+" no título e linha de digitação no fim da seção. */
+.sec h2{flex:none}
+.sec .cnt{margin-left:auto}
+.sec .add{width:32px;height:32px;margin:0 0 0 6px;padding:0;border:1px solid transparent;border-radius:8px;background:none;color:inherit;display:grid;place-items:center;align-self:center;opacity:.4;transition:opacity .15s ease,background-color .15s ease,border-color .15s ease,transform .12s ease}
+.sec:hover .add,.sec .add:focus-visible,.sec .add[aria-expanded=true]{opacity:1}
+.sec .add:hover{background:var(--chip);border-color:var(--border)}
+.sec .add:active{transform:scale(.92)}
+.sec .add svg{transition:transform .2s var(--ease)}
+.sec .add[aria-expanded=true] svg{transform:rotate(90deg)}
+@media(hover:none){.sec .add{opacity:.75;width:40px;height:40px}}
+.ln.adder{background:color-mix(in srgb,var(--zone) 55%,transparent)}
+.ln.adder .mk{opacity:.45;pointer-events:none}
+.adder-in{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;padding:5px 0 5px 14px;font:400 var(--tx)/var(--tx-lh) var(--hand);color:inherit}
+.adder-in::placeholder{color:var(--muted);opacity:.85}
+.adder-hint{color:var(--muted);opacity:0;transition:opacity .15s ease}
+.ln.adder:focus-within .adder-hint{opacity:1}
+.adder-x{width:28px;height:28px;margin-left:6px;padding:0;border:0;border-radius:8px;background:none;color:var(--muted);display:grid;place-items:center}
+.adder-x:hover{background:var(--chip);color:var(--ink)}
+@media(hover:none){.adder-x{width:40px;height:40px}}
+.ln.empty.tap-add{cursor:text}
+.ln.empty.tap-add:hover .tx{color:var(--ink)}
+@keyframes rowIn{from{opacity:0;transform:translateY(-6px)}}
+.ln.adder.opening{animation:rowIn .22s var(--ease) both}
+/* Minimalista: seções vazias aparecem discretas, para dar para adicionar nelas. */
+[data-skin=minimal] .sec.is-empty{display:flex;opacity:.5;transition:opacity .15s ease}
+[data-skin=minimal] .sec.is-empty:hover,[data-skin=minimal] .sec.is-empty:focus-within{opacity:1}
+[data-skin=minimal] .sec .add{margin-left:4px}
+[data-skin=neon] .sec .add[aria-expanded=true]{color:var(--task);filter:drop-shadow(0 0 4px currentColor)}
+@media(max-width:600px){.adder-in{padding-left:12px;font-size:calc(var(--tx) - 1px)}}
+/* Foco: barra lateral na cor da seção, em vez da moldura retangular padrão (o caderno não tem caixas). */
+.adder-in:focus-visible{outline:0}
+.ln.adder:focus-within{box-shadow:inset 3px 0 0 currentColor}

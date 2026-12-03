@@ -2,6 +2,7 @@ import { MONTHS, WEEKDAYS, addDays, dayOf, isoWeek, longDate, monthRange, pad, p
 import { CLS, dayStats, isLive, markFor, monthDayEntries, sortSection, weekStats } from '../domain/entries';
 import type { Entry, Tipo } from '../domain/types';
 import { migrate, setStatus } from './actions';
+import { addButton, adderRow, openAdder } from './adder';
 import { $, el, reduced, since } from './dom';
 import { bindDrag } from './drag';
 import { ICONS, svgMark } from './icons';
@@ -71,14 +72,20 @@ function entryRow(r: Entry, isPend = false): HTMLElement {
 
 function sectionRow(cls: string, title: string, count: number, empty: boolean, zone?: Tipo): HTMLElement {
   const row = el('div', `ln sec ${cls}${empty ? ' is-empty' : ''}`);
-  if (zone) row.dataset.zone = zone;
-  row.append(el('h2', null, title), el('span', 'cnt', count));
+  row.append(el('h2', null, title));
+  if (zone) { row.dataset.zone = zone; row.append(addButton(zone)); }
+  row.append(el('span', 'cnt', count));
   return row;
 }
 
 function emptyRow(text: string, zone?: Tipo): HTMLElement {
   const row = el('div', 'ln empty');
-  if (zone) row.dataset.zone = zone;
+  if (zone) {
+    // Tocar no "nada por aqui" também abre o campo de adicionar daquela seção.
+    row.dataset.zone = zone;
+    row.classList.add('tap-add');
+    row.onclick = () => openAdder(zone);
+  }
   row.append(el('span', 'gut'), el('span', 'tx', text));
   return row;
 }
@@ -105,9 +112,11 @@ function renderDay(pg: HTMLElement): void {
   let n = 0;
   for (const [tipo, nome, cls, vazio] of SECTIONS) {
     const items = sortSection(tipo, list.filter((r) => r.tipo === tipo));
-    pg.append(sectionRow(cls, nome, items.filter(isLive).length, !items.length, tipo)); n++;
-    if (!items.length) { pg.append(emptyRow(vazio, tipo)); n++; }
+    const adding = state.adding?.tipo === tipo;
+    pg.append(sectionRow(cls, nome, items.filter(isLive).length, !items.length && !adding, tipo)); n++;
+    if (!items.length && !adding) { pg.append(emptyRow(vazio, tipo)); n++; }
     for (const r of items) { pg.append(entryRow(r)); n++; }
+    if (adding) { pg.append(adderRow(tipo)); n++; }
   }
   if (sel === today && pend.length) {
     pg.append(sectionRow('m', 'Pendentes', pend.length, false)); n++;
@@ -188,6 +197,7 @@ export function render(): void {
   $('#vDia').setAttribute('aria-pressed', String(state.view === 'dia'));
   $('#vMes').setAttribute('aria-pressed', String(state.view === 'mes'));
   const pg = $('#page');
+  const adderFocused = !!document.activeElement?.classList.contains('adder-in');
   pg.replaceChildren();
   const nav = fx.nav;
   if (nav && !reduced() && performance.now() - nav.t < 260) {
@@ -199,4 +209,9 @@ export function render(): void {
   }
   if (state.view === 'dia') renderDay(pg); else renderMonth(pg);
   renderSide();
+  if (adderFocused) {
+    const input = pg.querySelector<HTMLInputElement>('.adder-in');
+    input?.focus({ preventScroll: true });
+    input?.setSelectionRange(input.value.length, input.value.length);
+  }
 }

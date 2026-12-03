@@ -1,5 +1,5 @@
 import { today } from '../domain/dates';
-import type { Correction, Entry, Prefs } from '../domain/types';
+import type { Correction, Entry, Prefs, Tipo } from '../domain/types';
 import type { Classifier } from '../ai/classifier';
 import type { AppStore } from '../data/repo';
 
@@ -15,6 +15,8 @@ export const state = {
   corrections: [] as Correction[],
   prefs: { skin: 'journal', mode: '', side: 'open', tip: '' } as Prefs,
   busy: false,
+  /** Editor aberto dentro de uma seção (botão "+"). O rascunho sobrevive a redesenhos. */
+  adding: null as null | { tipo: Tipo; draft: string; openedAt: number },
 };
 
 /** Marcas de tempo das animações (entrada nova, símbolo trocado, navegação). */

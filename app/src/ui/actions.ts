@@ -1,3 +1,4 @@
+import { parseForSection } from '../ai/heuristic';
 import { parseDay, tzOffset } from '../domain/dates';
 import { KIND, PLURAL } from '../domain/entries';
 import type { Entry, ParsedItem, Status, Tipo } from '../domain/types';
@@ -74,6 +75,23 @@ export async function reclassify(r: Entry, tipo: Tipo, undo = false): Promise<vo
     r.tipo = old;
     requestRender();
     say('Não deu para reclassificar. Tente de novo.', 'err');
+  }
+}
+
+/** Entrada digitada direto numa seção: o tipo é o da seção. Avisa se a data caiu em outro dia. */
+export async function addToSection(tipo: Tipo, text: string): Promise<boolean> {
+  const it = parseForSection(text, tipo, { today: state.today, sel: state.sel });
+  if (!it.texto) return false;
+  try {
+    await createFrom(it);
+    if (it.data !== state.sel) {
+      const d = parseDay(it.data);
+      say(`Anotado para ${it.data === state.today ? 'hoje' : `${d.getDate()}/${d.getMonth() + 1}`}.`, KIND[tipo]);
+    }
+    return true;
+  } catch {
+    say('Não deu para salvar. Tente de novo.', 'err');
+    return false;
   }
 }
 
