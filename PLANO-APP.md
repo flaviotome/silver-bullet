@@ -4,7 +4,7 @@
 > **Como usar com o Claude:** "Leia `PLANO-APP.md` e continue a partir da próxima tarefa aberta."
 > Ao terminar uma tarefa: marque `[x]`, registre no **Log de sessões** (fim do arquivo) e atualize "Próximo passo".
 
-**Próximo passo:** concluir a 1.1 (👤 instalar o GitHub CLI, `gh auth login` e configurar nome/e-mail do git; 🤖 primeiro commit e repositório privado). Depois seguir a 1.2 (portar a interface para `app/src/ui`).
+**Próximo passo:** Fase 1, tarefa 1.2: dividir o CSS em tokens/base/componentes e portar a interface do protótipo para `app/src/ui`.
 
 ---
 
@@ -104,10 +104,10 @@ Numa sessão do Claude com as ferramentas de artefato: `db_list` no slug acima, 
 Legenda de responsável: 🤖 Claude · 👤 você · 🤝 juntos (o Claude prepara, você confirma ou autentica)
 
 ### Fase 1 — Projeto e banco local (sem contas pagas)
-- [ ] 1.1 🤝 Criar repositório no GitHub (👤 `gh auth login`) e o projeto Vite + TS
+- [x] 1.1 🤝 Criar repositório no GitHub e o projeto Vite + TS
   - [x] git local (`main`), `.gitignore`, projeto Vite + TS em `app/`, scripts `dev/build/test/typecheck`, prévia `app-dev`
-  - [ ] 👤 instalar o GitHub CLI e fazer login; 👤 definir nome/e-mail do git (ou usar o e-mail *noreply* do GitHub)
-  - [ ] 🤖 primeiro commit + repositório **privado** no GitHub
+  - [x] repositório https://github.com/flaviotome/silver-bullet (público, por decisão do dono); identidade local com e-mail *noreply*; envio via Git Credential Manager (sem GitHub CLI)
+  - [x] primeiro commit `d8443cb`
 - [ ] 1.2 🤖 Migrar o `bujo.html` em módulos: `ui/`, `data/`, `ai/`, `styles/` (tokens dos 3 layouts)
   - [x] estrutura de pastas; tipos do domínio (`domain/types.ts`); datas (`domain/dates.ts`); classificação local (`ai/heuristic.ts`); CSS portado inteiro (`styles/app.css`)
   - [ ] dividir o CSS em `tokens.css` / `base.css` / componentes
@@ -203,6 +203,7 @@ Legenda de responsável: 🤖 Claude · 👤 você · 🤝 juntos (o Claude prep
 | 2026-12-03 | Banco do artefato no lugar do Notion como principal | Velocidade, atualização ao vivo, sem pedir permissão |
 | 2026-12-03 | Layout néon chamado "Moderno" (não "Tron") | Tron é marca registrada |
 | 2026-12-03 | Arquitetura local-first: SQLite + PowerSync + Supabase | Offline, barato, escala suficiente |
+| 2026-12-03 | Repositório público no GitHub | Escolha do dono. Nunca commitar chaves ou `.env`; segredos ficam no Supabase/CI |
 | 2026-12-03 | Um só código: Capacitor (celular) + PWA (desktop/web) | Menos manutenção |
 
 ## 9. Questões em aberto
@@ -218,4 +219,5 @@ Legenda de responsável: 🤖 Claude · 👤 você · 🤝 juntos (o Claude prep
 | Data | O que foi feito | Próximo passo |
 |---|---|---|
 | 2026-12-03 | Fase 0: protótipo completo (artefato, banco, IA, 3 layouts, animações, reclassificação por arraste), design no Figma, plano criado | Fase 1, tarefa 1.1 |
-| 2026-12-03 | Fase 1 iniciada: git local, Vite + TS em `app/`, domínio (tipos, datas), classificação local, contratos de dados, CSS portado, 12 testes, build OK. Os testes acharam um defeito: "amanhã" com til não era reconhecido offline (corrigido também no protótipo e republicado) | 👤 GitHub CLI + identidade do git → 🤖 commit e repositório; depois 1.2 |
+| 2026-12-03 | Fase 1 iniciada: git local, Vite + TS em `app/`, domínio (tipos, datas), classificação local, contratos de dados, CSS portado, 12 testes, build OK. Os testes acharam um defeito: "amanhã" com til não era reconhecido offline (corrigido também no protótipo e republicado) | 1.1 concluída: commit `d8443cb` no GitHub |
+| 2026-12-03 | Repositório publicado em github.com/flaviotome/silver-bullet; tarefa 1.1 concluída | 1.2: portar a interface |
