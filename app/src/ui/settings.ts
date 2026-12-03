@@ -29,6 +29,17 @@ export function applyPrefs(): void {
   r.dataset.side = p.side;
   document.querySelectorAll<HTMLElement>('.sk').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pick === p.skin)));
   $('#tg').setAttribute('aria-checked', String(p.mode ? p.mode === 'dark' : sysDark()));
+  syncThemeColor();
+}
+
+/** Barra de status do celular e barra de título do app instalado acompanham o fundo do layout atual. */
+function syncThemeColor(): void {
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (!meta) return;
+  requestAnimationFrame(() => {
+    const bg = getComputedStyle(document.body).backgroundColor;
+    if (bg) meta.content = bg;
+  });
 }
 
 /** Aplica sem animar (primeiro carregamento, preferências vindas do armazenamento). */

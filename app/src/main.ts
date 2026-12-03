@@ -8,6 +8,7 @@ import { bindDragGlobal } from './ui/drag';
 import { load, loadCorrections, watchPending } from './ui/loader';
 import { bindMenu } from './ui/menu';
 import { bindNav } from './ui/nav';
+import { registerPWA } from './ui/pwa';
 import { render } from './ui/render';
 import { applyPrefs, bindSettings, normalizePrefs, quiet } from './ui/settings';
 import { shellHTML } from './ui/shell';
@@ -64,6 +65,7 @@ async function start(): Promise<void> {
   const saved = await store.load();
   if (saved) { state.prefs = normalizePrefs(saved); quiet(applyPrefs); requestRender(); }
   showTip();
+  registerPWA();
 }
 
 void start();

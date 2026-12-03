@@ -4,7 +4,7 @@
 > **Como usar com o Claude:** "Leia `PLANO-APP.md` e continue a partir da próxima tarefa aberta."
 > Ao terminar uma tarefa: marque `[x]`, registre no **Log de sessões** (fim do arquivo) e atualize "Próximo passo".
 
-**Próximo passo:** Fase 1, tarefa 1.6: PWA (manifest, ícones, service worker e uso offline). A 1.5 já está coberta pelos 57 testes.
+**Próximo passo:** **Fase 1 concluída.** Antes da Fase 2, 👤 decidir o sync (Dexie Cloud ou PowerSync + Supabase, ver "Questões em aberto"). Depois, 2.1.
 
 ---
 
@@ -129,8 +129,15 @@ Legenda de responsável: 🤖 Claude · 👤 você · 🤝 juntos (o Claude prep
 - [x] 1.5 🤖 Testes (Vitest) da classificação heurística, das datas e do repositório
   - [x] datas e classificação local: 12 testes passando
   - [x] repositórios (contrato rodando em IndexedDB e localStorage), entradas, classificador e backup: 57 testes no total
-- [ ] 1.6 🤖 PWA: manifest, ícones, service worker e uso offline
-- **Pronto quando:** o app roda localmente, offline, com os dados atuais importados.
+- [x] 1.6 🤖 PWA: manifest, ícones, service worker e uso offline
+  - [x] `vite-plugin-pwa` 2 (Workbox): 12 arquivos em cache, fontes do Google em cache de execução, navegação cai no `index.html` offline
+  - [x] ícones gerados de `public/logo.svg` (favicon, 64/192/512, *maskable* do Android, apple-touch-icon)
+  - [x] versão nova não entra sozinha: aviso fixo "Nova versão disponível · Atualizar"
+  - [x] cor da barra do sistema acompanha o layout e o modo
+  - [x] **offline comprovado** em Chrome real (headless): servidor derrubado, página abriu do cache
+  - [x] `npm run build` falha se o precache tiver URL repetida (`scripts/check-sw.mjs`); isso já quebrou o offline uma vez
+  - Não testado: o fluxo "Atualizar" com duas versões publicadas; instalação no celular (fica para a fase 4)
+- **Pronto quando:** o app roda localmente, offline, com os dados atuais importados. ✅
 
 ### Fase 2 — Nuvem: login, sync e segurança
 - [ ] 2.1 👤 Criar conta e projeto no Supabase; `supabase login` no terminal
@@ -214,6 +221,7 @@ Legenda de responsável: 🤖 Claude · 👤 você · 🤝 juntos (o Claude prep
 | 2026-12-03 | Layout néon chamado "Moderno" (não "Tron") | Tron é marca registrada |
 | 2026-12-03 | Arquitetura local-first: SQLite + PowerSync + Supabase | Offline, barato, escala suficiente |
 | 2026-12-03 | Banco local: IndexedDB via Dexie (não SQLite) | Leve, estável no navegador e no WebView do Capacitor, assinaturas ao vivo prontas. Na fase 2, o sync troca só a implementação de `AppStore` (Dexie Cloud usa o mesmo banco; PowerSync exigiria uma migração única, que o contrato de testes cobre) |
+| 2026-12-03 | Manter 4 vulnerabilidades moderadas do `npm audit` (glob/minimatch dentro do `workbox-build`) | Só existem no build, não no app entregue; a correção automática rebaixaria o plugin para versão incompatível. Rever quando sair `vite-plugin-pwa` novo |
 | 2026-12-03 | Repositório público no GitHub | Escolha do dono. Nunca commitar chaves ou `.env`; segredos ficam no Supabase/CI |
 | 2026-12-03 | Um só código: Capacitor (celular) + PWA (desktop/web) | Menos manutenção |
 
@@ -236,3 +244,4 @@ Legenda de responsável: 🤖 Claude · 👤 você · 🤝 juntos (o Claude prep
 | 2026-12-03 | Tarefa 1.2 concluída: interface inteira portada para TypeScript estrito, CSS modular, `LocalStore` provisório, 31 testes. Corrigido aviso de transição de tema (também no protótipo, republicado) | 1.3: SQLite/IndexedDB |
 | 2026-12-03 | Tarefa 1.3 concluída: `DexieStore` (IndexedDB), migração automática do localStorage, reserva em 3 níveis, contrato de testes nas 2 implementações; 50 testes | 1.4: importar o backup do protótipo |
 | 2026-12-03 | Tarefas 1.4 e 1.5 concluídas: backup do protótipo exportado; Baixar/Importar backup nas configurações; formato versionado; 57 testes | 1.6: PWA |
+| 2026-12-03 | Tarefa 1.6 concluída e **Fase 1 completa**: PWA instalável e offline, ícones, aviso de nova versão. Achado e corrigido defeito que desligava o offline (manifest duplicado no precache), com checagem no build | 👤 decidir o sync da fase 2 |
