@@ -1,7 +1,11 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// BASE_PATH: subpasta onde o app é publicado (ex.: /silver-bullet/ no GitHub Pages). Local: raiz.
+const base = process.env.BASE_PATH ?? '/';
+
 export default defineConfig({
+  base,
   plugins: [
     VitePWA({
       // "prompt": a versão nova só entra quando o usuário aceita (nada some no meio do uso).
@@ -12,8 +16,9 @@ export default defineConfig({
         short_name: 'Bullet Journal',
         description: 'Bullet journal minimalista com entrada rápida: tarefas, eventos e notas.',
         lang: 'pt-BR',
-        start_url: '/',
-        scope: '/',
+        start_url: base,
+        scope: base,
+        id: base,
         display: 'standalone',
         orientation: 'any',
         background_color: '#EDE8DF',
@@ -23,7 +28,7 @@ export default defineConfig({
       workbox: {
         // Sem "webmanifest": o plugin já inclui o manifest; repetir faz o Workbox recusar a lista inteira.
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
-        navigateFallback: '/index.html',
+        navigateFallback: `${base}index.html`,
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
