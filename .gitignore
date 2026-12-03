@@ -1,0 +1,21 @@
+# dependências e builds
+node_modules/
+dist/
+dev-dist/
+.vite/
+coverage/
+
+# ambiente e segredos
+.env
+.env.*
+!.env.example
+
+# sistema/editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# dados exportados do protótipo (pessoais)
+migracao/*.json

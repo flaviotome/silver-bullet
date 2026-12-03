@@ -1,0 +1,221 @@
+# Plano — Bullet Journal: do artefato ao app comercial
+
+> Documento vivo. Use-o para retomar o trabalho em qualquer sessão.
+> **Como usar com o Claude:** "Leia `PLANO-APP.md` e continue a partir da próxima tarefa aberta."
+> Ao terminar uma tarefa: marque `[x]`, registre no **Log de sessões** (fim do arquivo) e atualize "Próximo passo".
+
+**Próximo passo:** concluir a 1.1 (👤 instalar o GitHub CLI, `gh auth login` e configurar nome/e-mail do git; 🤖 primeiro commit e repositório privado). Depois seguir a 1.2 (portar a interface para `app/src/ui`).
+
+---
+
+## 1. Visão
+
+- **Produto:** bullet journal minimalista com entrada rápida por chat; a IA classifica cada frase em tarefa, evento ou nota.
+- **Público:** pequeno (centenas a poucos milhares de usuários). Nada de arquitetura para milhões.
+- **Plataformas:** celular (iOS/Android), desktop e web, **com um só código**.
+- **Princípio de dados:** *local-first*. Banco no aparelho (rápido e offline) com sincronização na nuvem.
+- **Princípio de UX:** todo estado que muda é animado (~200–350 ms, *ease-out*), respeitando "reduzir movimento"; nada anima no primeiro carregamento; foco de teclado coerente; nada de saltos de layout.
+
+---
+
+## 2. Estado atual (fase 0, concluída)
+
+| Item | Onde | Observação |
+|---|---|---|
+| App funcional (protótipo) | Artefato Claude: https://claude.ai/artifact/RfbHkPodhoTiESeTomBWM3 (slug `c7beb8e8-a26b-4ac9-a3a4-402c30864eae`) | Uso pessoal, privado |
+| Código-fonte | `bujo.html` (página única, HTML/CSS/JS sem framework) | Base para a migração |
+| Dados | Banco do artefato (`db`): só o dono lê e escreve | Ver o esquema na seção 3 |
+| Classificação por IA | Capacidade `sample` do artefato (Claude), com reserva heurística local | Aprende com as correções do usuário |
+| Notion (opcional) | Base "Bullet Journal — Entradas", `collection://42bf1176-5be7-8133-ba43-000bda25c268` | Só para importar e exportar |
+| Design | Figma `XUA0BPhUAHRJBz1ImgKVgY` ("Bullet Journal — Design"); IDs em `figma-state.json`; prévia em `figma-dia-desktop.png` | Plano Starter: limite baixo de chamadas MCP e 1 modo por coleção |
+
+### Funcionalidades já prontas no protótipo
+- Visões **Dia** (tarefas, eventos, notas e pendentes de dias anteriores) e **Mês**
+- Chat de entrada rápida; a IA classifica, extrai data, hora e prioridade, e aceita várias entradas numa frase e comandos como "feito X"
+- Ações: marcar como feita, migrar para amanhã ou hoje, descartar, reabrir
+- **Reclassificar**: arrastar entre seções (mouse; toque longo no celular), menu "tipo", Desfazer; as correções alimentam a IA
+- Barra lateral recolhível: mini-calendário e resumo da semana
+- Configurações: 3 layouts (**Journal**, **Minimalista**, **Moderno/neon**) × claro/escuro, salvos na conta
+- Animações em toda a interface, com respeito a "reduzir movimento"
+- Responsivo; atalhos `←` `→` (dia), `/` (chat), `[` (painel)
+
+---
+
+## 3. Modelo de dados (manter na migração)
+
+### `entries` (uma linha por entrada)
+| Campo | Tipo | Valores / formato |
+|---|---|---|
+| `id` | string | gerado no cliente |
+| `texto` | string | até 200 caracteres |
+| `tipo` | enum | `Tarefa` · `Evento` · `Nota` |
+| `status` | enum | `Aberta` · `Feita` · `Migrada` · `Agendada` · `Descartada` |
+| `data` | string | `YYYY-MM-DD`, ou ISO com hora e fuso (`2026-12-04T14:00:00-03:00`) |
+| `dia` | string | `YYYY-MM-DD` (para consultas por período) |
+| `prio` | bool | prioridade (`*`) |
+| `criado` / `atualizado` | ISO datetime | |
+| `notionUrl` | string | vazio se não foi exportada |
+| *(app novo)* `user_id`, `updated_at`, `deleted` | | necessários para o sync e para a RLS |
+
+### `settings/ui` (preferências por usuário)
+`skin` (`journal`·`minimal`·`neon`) · `mode` (`light`·`dark`·vazio = sistema) · `side` (`open`·`closed`) · `tip` (`seen`·vazio)
+
+### `corrections/{entryId}` (aprendizado da IA)
+`texto` · `de` · `para` · `criado`. As 12 mais recentes vão como exemplos no prompt.
+
+### Como exportar os dados do protótipo
+Numa sessão do Claude com as ferramentas de artefato: `db_list` no slug acima, coleções `entries`, `corrections` e o documento `settings/ui`. Salvar em `migracao/export-AAAA-MM-DD.json`.
+
+---
+
+## 4. Arquitetura alvo
+
+```
+            Um só código (Vite + TypeScript)
+   ┌──────────────┬──────────────────┬──────────────┐
+   │ Celular      │ Desktop          │ Web          │
+   │ Capacitor    │ PWA (ou Tauri)   │ PWA          │
+   └──────┬───────┴────────┬─────────┴──────┬───────┘
+          └──── SQLite local (offline) ─────┘
+                           │ sync: PowerSync
+                ┌──────────▼──────────┐
+                │ Supabase            │ Postgres + Auth + RLS + backups
+                │ Edge Function ──────┼──► API do Claude (modelo pequeno, ex. Haiku)
+                └─────────────────────┘
+```
+
+| Peça | Escolha | Alternativa |
+|---|---|---|
+| Interface | Vite + TypeScript, reaproveitando o CSS e a lógica do `bujo.html` | — |
+| Celular | Capacitor | — |
+| Desktop | PWA instalável | Tauri, se precisar de instalador ou loja |
+| Banco local | SQLite (via PowerSync) | Dexie.js (IndexedDB) |
+| Sync | PowerSync | Dexie Cloud (mais simples, menos flexível) |
+| Nuvem | Supabase | — |
+| IA | Edge Function `classificar`, com limite diário por usuário | — |
+| Build do iOS (sem Mac) | GitHub Actions com runner macOS, ou Codemagic | — |
+| Erros e métricas | Sentry · PostHog ou Plausible | — |
+| Cobrança | RevenueCat (lojas + web) · Stripe (web) | — |
+
+---
+
+## 5. Fases e tarefas
+
+Legenda de responsável: 🤖 Claude · 👤 você · 🤝 juntos (o Claude prepara, você confirma ou autentica)
+
+### Fase 1 — Projeto e banco local (sem contas pagas)
+- [ ] 1.1 🤝 Criar repositório no GitHub (👤 `gh auth login`) e o projeto Vite + TS
+  - [x] git local (`main`), `.gitignore`, projeto Vite + TS em `app/`, scripts `dev/build/test/typecheck`, prévia `app-dev`
+  - [ ] 👤 instalar o GitHub CLI e fazer login; 👤 definir nome/e-mail do git (ou usar o e-mail *noreply* do GitHub)
+  - [ ] 🤖 primeiro commit + repositório **privado** no GitHub
+- [ ] 1.2 🤖 Migrar o `bujo.html` em módulos: `ui/`, `data/`, `ai/`, `styles/` (tokens dos 3 layouts)
+  - [x] estrutura de pastas; tipos do domínio (`domain/types.ts`); datas (`domain/dates.ts`); classificação local (`ai/heuristic.ts`); CSS portado inteiro (`styles/app.css`)
+  - [ ] dividir o CSS em `tokens.css` / `base.css` / componentes
+  - [ ] portar a interface (dia, mês, painel, chat, configurações, arrastar, animações) para `ui/`
+- [ ] 1.3 🤖 Camada de dados com interface única (`EntriesRepo`) e implementação local em SQLite/IndexedDB
+  - [x] contratos `EntriesRepo`, `PrefsRepo`, `CorrectionsRepo` (`data/repo.ts`)
+  - [ ] implementação local
+- [ ] 1.4 🤖 Importar o JSON exportado do protótipo
+- [ ] 1.5 🤖 Testes (Vitest) da classificação heurística, das datas e do repositório
+  - [x] datas e classificação local: 12 testes passando
+  - [ ] repositório
+- [ ] 1.6 🤖 PWA: manifest, ícones, service worker e uso offline
+- **Pronto quando:** o app roda localmente, offline, com os dados atuais importados.
+
+### Fase 2 — Nuvem: login, sync e segurança
+- [ ] 2.1 👤 Criar conta e projeto no Supabase; `supabase login` no terminal
+- [ ] 2.2 🤖 Migrações SQL (`entries`, `settings`, `corrections`) + **RLS** (cada usuário só vê o que é seu)
+- [ ] 2.3 🤖 Login: link mágico por e-mail + Google + Apple (o login da Apple é obrigatório no iOS se houver outro login social)
+- [ ] 2.4 👤 Criar instância no PowerSync e colar as credenciais · 🤖 configurar regras de sync
+- [ ] 2.5 🤖 Indicador de sync ("sincronizado", "pendente", "offline") e resolução de conflito (última escrita vence, por campo)
+- **Pronto quando:** dois aparelhos com a mesma conta veem as mesmas entradas, inclusive depois de ficar offline.
+
+### Fase 3 — IA no servidor
+- [ ] 3.1 👤 Conta no Anthropic Console, chave da API e limite de gasto mensal
+- [ ] 3.2 👤 `supabase secrets set ANTHROPIC_API_KEY=...` (você digita a chave)
+- [ ] 3.3 🤖 Edge Function `classificar`: prompt atual + correções do usuário + limite diário + registro de uso
+- [ ] 3.4 🤖 Reserva: sem rede ou sem cota, usa a heurística local e reclassifica depois
+- **Pronto quando:** classificação igual ou melhor que a do protótipo, com custo por usuário medido.
+
+### Fase 4 — PWA no ar (uso real)
+- [ ] 4.1 👤 Domínio (opcional) e conta na Vercel, Netlify ou Cloudflare Pages
+- [ ] 4.2 🤖 Deploy automático a cada `main` (CI no GitHub Actions)
+- [ ] 4.3 🤖 Sentry e métricas básicas
+- [ ] 4.4 🤖 Exportar dados (JSON) e **excluir conta** dentro do app
+- [ ] 4.5 👤 Usar no dia a dia por 1–2 semanas; 🤖 corrigir o que aparecer
+- **Pronto quando:** você usa só o app novo e o protótipo é aposentado.
+
+### Fase 5 — Lojas (iOS e Android)
+- [ ] 5.1 👤 Apple Developer (~US$ 99/ano) e Google Play Console (~US$ 25 uma vez), com verificação de identidade
+- [ ] 5.2 🤖 Capacitor: projetos iOS e Android, ícones, splash, deep links do login
+- [ ] 5.3 🤝 Pipeline de build e assinatura na nuvem (GitHub Actions macOS ou Codemagic + fastlane); 👤 autorizar a conta Apple e guardar a chave de assinatura do Android
+- [ ] 5.4 🤖 Screenshots automáticos e textos da ficha (PT-BR, depois EN)
+- [ ] 5.5 🤝 Questionários de privacidade (App Store "Privacy" e Google "Data Safety"): o Claude rascunha, 👤 você revisa e confirma
+- [ ] 5.6 👤 Testar no aparelho (TestFlight e teste interno do Google Play)
+- [ ] 5.7 👤 Enviar para revisão; 🤖 corrigir pedidos dos revisores
+- **Pronto quando:** o app está publicado nas duas lojas.
+
+### Fase 6 — Jurídico (LGPD)
+- [ ] 6.1 🤖 Rascunho da política de privacidade e dos termos de uso (inclui o envio do texto à IA, com opção de desligar)
+- [ ] 6.2 👤 Revisão, de preferência com um advogado; definir pessoa física ou CNPJ
+- [ ] 6.3 🤖 Publicar as páginas e linkar no app e nas lojas
+- [ ] 6.4 👤 Canal de contato para pedidos de titulares (e-mail)
+
+### Fase 7 — Cobrança (opcional)
+- [ ] 7.1 👤 Definir planos e preços (ex.: grátis com limite de IA; pago ilimitado)
+- [ ] 7.2 👤 Contratos de pagamento das lojas, dados bancários e fiscais; Programa para Pequenas Empresas da Apple e do Google (taxa de 15%)
+- [ ] 7.3 🤖 Integração com RevenueCat (+ Stripe na web), paywall e restauração de compras
+- [ ] 7.4 🤖 Limites por plano na Edge Function
+
+### Fase 8 — Operação contínua
+- [ ] 🤖 Monitorar erros e custos de IA; corrigir e lançar versões
+- [ ] 👤 Aprovar cada publicação nas lojas
+- [ ] Backups: Supabase Pro (~US$ 25/mês) quando houver usuários reais
+
+---
+
+## 6. O que é sempre seu (o Claude não pode fazer)
+- Pagamentos, dados bancários e fiscais
+- Senhas, 2FA e **digitar chaves de API ou tokens**
+- Criar contas e verificar identidade nas plataformas
+- Aceitar contratos e termos
+- Confirmar ações finais: publicar, enviar para revisão, cobrar usuários
+- Testar em aparelho físico
+
+**Esforço estimado:** ~75–80% Claude · ~8–12 h suas ao longo do projeto.
+
+## 7. Custos estimados (até alguns milhares de usuários)
+| Item | Mensal |
+|---|---|
+| Supabase | US$ 0 → US$ 25 (Pro, com backups) |
+| PowerSync | US$ 0 no plano grátis (confirmar limites) |
+| Hospedagem da PWA | US$ 0 |
+| API do Claude | variável; definir teto no Console e medir na fase 3 |
+| Apple + Google | ~US$ 8/mês diluído + US$ 25 uma vez |
+| **Total típico** | **US$ 0–60/mês** |
+
+> Preços aproximados; confirmar nas páginas oficiais antes de assinar.
+
+## 8. Decisões tomadas
+| Data | Decisão | Motivo |
+|---|---|---|
+| 2026-12-03 | Protótipo como artefato Claude, uso pessoal primeiro | Validar o uso antes de investir |
+| 2026-12-03 | Banco do artefato no lugar do Notion como principal | Velocidade, atualização ao vivo, sem pedir permissão |
+| 2026-12-03 | Layout néon chamado "Moderno" (não "Tron") | Tron é marca registrada |
+| 2026-12-03 | Arquitetura local-first: SQLite + PowerSync + Supabase | Offline, barato, escala suficiente |
+| 2026-12-03 | Um só código: Capacitor (celular) + PWA (desktop/web) | Menos manutenção |
+
+## 9. Questões em aberto
+- [ ] Pessoa física ou CNPJ para publicar?
+- [ ] Nome comercial do app e domínio
+- [ ] Vai cobrar? Se sim, modelo (assinatura ou compra única) e preço
+- [ ] Tauri no desktop ou só PWA?
+- [ ] Criptografia de ponta a ponta das entradas (diário é sensível): agora ou depois?
+
+---
+
+## Log de sessões
+| Data | O que foi feito | Próximo passo |
+|---|---|---|
+| 2026-12-03 | Fase 0: protótipo completo (artefato, banco, IA, 3 layouts, animações, reclassificação por arraste), design no Figma, plano criado | Fase 1, tarefa 1.1 |
+| 2026-12-03 | Fase 1 iniciada: git local, Vite + TS em `app/`, domínio (tipos, datas), classificação local, contratos de dados, CSS portado, 12 testes, build OK. Os testes acharam um defeito: "amanhã" com til não era reconhecido offline (corrigido também no protótipo e republicado) | 👤 GitHub CLI + identidade do git → 🤖 commit e repositório; depois 1.2 |
