@@ -1,0 +1,9 @@
+/* Base: reset, grade principal e texto auxiliar. */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.5 var(--ui);overflow-x:clip}
+[data-skin=neon] body,body[data-skin=neon]{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--task);outline-offset:2px}
+svg{display:block}
+.app{display:grid;grid-template-columns:280px minmax(0,760px);gap:40px;justify-content:center;padding:40px 40px 32px}
+.cap{font-size:13px;line-height:18px;color:var(--muted)}

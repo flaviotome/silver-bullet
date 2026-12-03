@@ -1,0 +1,9 @@
+/* Ordem importa: tokens → base → layout → layouts → ajustes → responsivo → movimento → reclassificar. */
+@import "./tokens.css";
+@import "./base.css";
+@import "./layout.css";
+@import "./skins.css";
+@import "./settings.css";
+@import "./responsive.css";
+@import "./motion.css";
+@import "./reclassify.css";

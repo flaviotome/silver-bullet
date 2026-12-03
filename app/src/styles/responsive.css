@@ -1,0 +1,13 @@
+/* Telas médias, celular e toque. */
+@media(max-width:1100px){.app{grid-template-columns:minmax(0,760px)}.side{display:none}}
+@media(max-width:600px){
+ .app{padding:12px 10px 0}.top{gap:6px}.tb{padding:0 12px}
+ .ln::before,.hd::before{left:43px}.gut{width:44px;padding-right:4px}.tx{padding-left:12px;font-size:calc(var(--tx) - 1px)}
+ .hd{padding:12px 14px 10px 56px}.stats{display:none}
+ .hd h1 .ttl{white-space:normal}.field .cap{display:none}
+ .sec h2{margin-left:56px}.mr .wd{margin-left:10px}.legend{display:none}
+ [data-skin=minimal] .hd{padding-left:16px}[data-skin=minimal] .sec h2{margin-left:12px}[data-skin=minimal] .gut{width:36px}
+ .skins{grid-template-columns:1fr}.pv{height:80px}
+ .ov{place-items:end center;padding:0}.dlg{width:100%;border-radius:20px 20px 0 0;max-height:88dvh;transform:translateY(100%);padding-bottom:max(22px,env(safe-area-inset-bottom))}
+}
+@media(hover:none){.acts{display:none;opacity:1}.ln:focus-within .acts{display:flex}.ln[tabindex]:focus{outline:0;background:var(--chip)}}

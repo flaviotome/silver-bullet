@@ -832,7 +832,7 @@ function applyPrefs(){
 function quiet(fn){ const r = document.documentElement; r.classList.add('no-anim'); fn(); requestAnimationFrame(() => requestAnimationFrame(() => r.classList.remove('no-anim'))); }
 function smooth(fn){
   if(reduced()) return fn();
-  if(document.startViewTransition){ try { document.startViewTransition(fn); return; } catch {} }
+  if(document.startViewTransition){ try { const vt = document.startViewTransition(fn); [vt.ready, vt.finished, vt.updateCallbackDone].forEach(p => p.catch(() => {})); return; } catch {} }
   const r = document.documentElement; r.classList.add('theming'); fn(); setTimeout(() => r.classList.remove('theming'), 420);
 }
 function savePrefs(){

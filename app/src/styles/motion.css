@@ -1,0 +1,25 @@
+/* Movimento: transições e animações. Tudo desligado com prefers-reduced-motion. */
+/* movimento: estados e transições (desligados com movimento reduzido) */
+:root{--ease:cubic-bezier(.2,.8,.2,1)}
+.ib,.tb,.seg button,.mk,.acts button,.mini,.sideX,.dc span,.sk,.send,.field,.mr,.tg{transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .2s ease,transform .12s ease}
+.ib:active,.tb:active,.send:active,.sk:active,.seg button:active,.acts button:active{transform:scale(.96)}
+.mk:active svg{transform:scale(.85)}
+.mk svg{transition:transform .12s ease}
+.ov{opacity:0;transition:opacity .2s ease}
+.ov.show{opacity:1}
+.dlg{transform:translateY(12px) scale(.97);transition:transform .28s var(--ease)}
+.ov.show .dlg{transform:none}
+@keyframes fresh{0%{opacity:0;transform:translateX(-10px);background:var(--zone,var(--task-tint))}35%{opacity:1;transform:none;background:var(--zone,var(--task-tint))}100%{background:transparent}}
+.ln.fresh{animation:fresh 1.1s var(--ease) backwards}
+@keyframes pop{0%{transform:scale(.4)}55%{transform:scale(1.25)}100%{transform:scale(1)}}
+.mk.pop svg{animation:pop .36s var(--ease) both}
+@keyframes navIn{from{opacity:0;transform:translate(var(--nx,0),var(--ny,0))}}
+.page[data-nav]>*{animation:navIn .26s var(--ease) both;animation-delay:var(--nd,0ms)}
+.page[data-nav=next]{--nx:16px}.page[data-nav=prev]{--nx:-16px}.page[data-nav=view]{--ny:8px}
+@keyframes fbIn{from{opacity:0;transform:translateY(4px)}}
+.fb>*{animation:fbIn .22s var(--ease) both}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.38s;animation-timing-function:ease}
+.theming,.theming *{transition:background-color .38s ease,color .38s ease,border-color .38s ease,box-shadow .38s ease,fill .38s ease!important}
+.no-anim,.no-anim *{transition:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}::view-transition-old(root),::view-transition-new(root){animation:none!important}}
+.ln[tabindex]:focus-visible{outline:2px solid var(--task);outline-offset:-2px}

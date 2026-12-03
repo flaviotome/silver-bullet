@@ -4,7 +4,7 @@
 > **Como usar com o Claude:** "Leia `PLANO-APP.md` e continue a partir da próxima tarefa aberta."
 > Ao terminar uma tarefa: marque `[x]`, registre no **Log de sessões** (fim do arquivo) e atualize "Próximo passo".
 
-**Próximo passo:** Fase 1, tarefa 1.2: dividir o CSS em tokens/base/componentes e portar a interface do protótipo para `app/src/ui`.
+**Próximo passo:** Fase 1, tarefa 1.3: trocar o armazenamento provisório (`LocalStore`, localStorage) por SQLite/IndexedDB, mantendo a interface `EntriesRepo`.
 
 ---
 
@@ -108,17 +108,20 @@ Legenda de responsável: 🤖 Claude · 👤 você · 🤝 juntos (o Claude prep
   - [x] git local (`main`), `.gitignore`, projeto Vite + TS em `app/`, scripts `dev/build/test/typecheck`, prévia `app-dev`
   - [x] repositório https://github.com/flaviotome/silver-bullet (público, por decisão do dono); identidade local com e-mail *noreply*; envio via Git Credential Manager (sem GitHub CLI)
   - [x] primeiro commit `d8443cb`
-- [ ] 1.2 🤖 Migrar o `bujo.html` em módulos: `ui/`, `data/`, `ai/`, `styles/` (tokens dos 3 layouts)
+- [x] 1.2 🤖 Migrar o `bujo.html` em módulos: `ui/`, `data/`, `ai/`, `styles/` (tokens dos 3 layouts)
   - [x] estrutura de pastas; tipos do domínio (`domain/types.ts`); datas (`domain/dates.ts`); classificação local (`ai/heuristic.ts`); CSS portado inteiro (`styles/app.css`)
-  - [ ] dividir o CSS em `tokens.css` / `base.css` / componentes
-  - [ ] portar a interface (dia, mês, painel, chat, configurações, arrastar, animações) para `ui/`
+  - [x] CSS dividido em 8 arquivos (`styles/index.css` define a ordem): tokens, base, layout, skins, settings, responsive, motion, reclassify
+  - [x] interface portada para `ui/` (TypeScript estrito): dia, mês, painel, chat, configurações, dica, menu "tipo", arrastar, desfazer, animações e atalhos
+  - [x] lógica pura de entradas (`domain/entries.ts`) e classificador com validação da resposta da IA (`ai/classifier.ts`, pronto para a fase 3)
+  - Fora do app novo, de propósito: importar/exportar do Notion (específico do artefato) e a IA (volta na fase 3, pelo servidor)
 - [ ] 1.3 🤖 Camada de dados com interface única (`EntriesRepo`) e implementação local em SQLite/IndexedDB
   - [x] contratos `EntriesRepo`, `PrefsRepo`, `CorrectionsRepo` (`data/repo.ts`)
-  - [ ] implementação local
+  - [x] implementação provisória `LocalStore` (localStorage, assinaturas ao vivo, importação normalizada)
+  - [ ] implementação definitiva em SQLite/IndexedDB
 - [ ] 1.4 🤖 Importar o JSON exportado do protótipo
 - [ ] 1.5 🤖 Testes (Vitest) da classificação heurística, das datas e do repositório
   - [x] datas e classificação local: 12 testes passando
-  - [ ] repositório
+  - [x] repositório provisório, entradas e classificador: 31 testes no total
 - [ ] 1.6 🤖 PWA: manifest, ícones, service worker e uso offline
 - **Pronto quando:** o app roda localmente, offline, com os dados atuais importados.
 
@@ -221,3 +224,4 @@ Legenda de responsável: 🤖 Claude · 👤 você · 🤝 juntos (o Claude prep
 | 2026-12-03 | Fase 0: protótipo completo (artefato, banco, IA, 3 layouts, animações, reclassificação por arraste), design no Figma, plano criado | Fase 1, tarefa 1.1 |
 | 2026-12-03 | Fase 1 iniciada: git local, Vite + TS em `app/`, domínio (tipos, datas), classificação local, contratos de dados, CSS portado, 12 testes, build OK. Os testes acharam um defeito: "amanhã" com til não era reconhecido offline (corrigido também no protótipo e republicado) | 1.1 concluída: commit `d8443cb` no GitHub |
 | 2026-12-03 | Repositório publicado em github.com/flaviotome/silver-bullet; tarefa 1.1 concluída | 1.2: portar a interface |
+| 2026-12-03 | Tarefa 1.2 concluída: interface inteira portada para TypeScript estrito, CSS modular, `LocalStore` provisório, 31 testes. Corrigido aviso de transição de tema (também no protótipo, republicado) | 1.3: SQLite/IndexedDB |
