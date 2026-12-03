@@ -61,6 +61,15 @@ export const shellHTML = `
       <h3>Aparência</h3>
       <div class="sw"><div><b id="tgL">Modo escuro</b><span class="cap">Vale para todos os layouts.</span></div><button class="tg" id="tg" role="switch" aria-checked="false" aria-labelledby="tgL"></button></div>
     </section>
+    <section>
+      <h3>Dados</h3>
+      <div class="data-acts">
+        <button class="tb" id="bkExport">${ICONS.download}<span>Baixar backup</span></button>
+        <button class="tb" id="bkImportBtn">${ICONS.upload}<span>Importar backup</span></button>
+        <input type="file" id="bkImport" accept="application/json,.json" hidden>
+      </div>
+      <p class="cap bk-note" id="bkNote" role="status">Um arquivo JSON com todas as entradas e correções. Importar não apaga nada: só acrescenta o que falta.</p>
+    </section>
     <span class="cap" id="setNote">Suas escolhas ficam salvas neste aparelho.</span>
   </div>
 </div>`;

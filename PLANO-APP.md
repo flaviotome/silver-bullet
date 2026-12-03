@@ -4,7 +4,7 @@
 > **Como usar com o Claude:** "Leia `PLANO-APP.md` e continue a partir da próxima tarefa aberta."
 > Ao terminar uma tarefa: marque `[x]`, registre no **Log de sessões** (fim do arquivo) e atualize "Próximo passo".
 
-**Próximo passo:** Fase 1, tarefa 1.4: exportar os dados do protótipo (ferramentas de banco do artefato) e criar "Importar backup (JSON)" nas configurações do app.
+**Próximo passo:** Fase 1, tarefa 1.6: PWA (manifest, ícones, service worker e uso offline). A 1.5 já está coberta pelos 57 testes.
 
 ---
 
@@ -121,10 +121,14 @@ Legenda de responsável: 🤖 Claude · 👤 você · 🤝 juntos (o Claude prep
   - [x] migração automática, uma única vez, do localStorage para o IndexedDB (a cópia antiga fica como backup)
   - [x] reserva automática: IndexedDB → localStorage → só memória (com aviso na tela)
   - [x] a mesma bateria de testes de contrato (`store-contract.ts`) roda contra as duas implementações
-- [ ] 1.4 🤖 Importar o JSON exportado do protótipo
-- [ ] 1.5 🤖 Testes (Vitest) da classificação heurística, das datas e do repositório
+- [x] 1.4 🤖 Importar o JSON exportado do protótipo
+  - [x] export do protótipo em `migracao/export-2026-12-03.json` (fora do Git): 3 entradas, 0 correções, preferências
+  - [x] seção **Dados** nas configurações: *Baixar backup* e *Importar backup* (JSON). Importar só acrescenta, nunca apaga nem duplica; erros explicados na tela
+  - [x] formato de backup versionado (`data/backup.ts`) que aceita o backup do app, o do protótipo e uma lista solta de entradas
+  - Para migrar de vez: no app novo, Configurações → Dados → Importar backup → escolher o arquivo de `migracao/`
+- [x] 1.5 🤖 Testes (Vitest) da classificação heurística, das datas e do repositório
   - [x] datas e classificação local: 12 testes passando
-  - [x] repositórios (contrato rodando em IndexedDB e localStorage), entradas e classificador: 50 testes no total
+  - [x] repositórios (contrato rodando em IndexedDB e localStorage), entradas, classificador e backup: 57 testes no total
 - [ ] 1.6 🤖 PWA: manifest, ícones, service worker e uso offline
 - **Pronto quando:** o app roda localmente, offline, com os dados atuais importados.
 
@@ -147,7 +151,7 @@ Legenda de responsável: 🤖 Claude · 👤 você · 🤝 juntos (o Claude prep
 - [ ] 4.1 👤 Domínio (opcional) e conta na Vercel, Netlify ou Cloudflare Pages
 - [ ] 4.2 🤖 Deploy automático a cada `main` (CI no GitHub Actions)
 - [ ] 4.3 🤖 Sentry e métricas básicas
-- [ ] 4.4 🤖 Exportar dados (JSON) e **excluir conta** dentro do app
+- [ ] 4.4 🤖 Exportar dados (JSON) e **excluir conta** dentro do app (exportar já existe desde a 1.4)
 - [ ] 4.5 👤 Usar no dia a dia por 1–2 semanas; 🤖 corrigir o que aparecer
 - **Pronto quando:** você usa só o app novo e o protótipo é aposentado.
 
@@ -231,3 +235,4 @@ Legenda de responsável: 🤖 Claude · 👤 você · 🤝 juntos (o Claude prep
 | 2026-12-03 | Repositório publicado em github.com/flaviotome/silver-bullet; tarefa 1.1 concluída | 1.2: portar a interface |
 | 2026-12-03 | Tarefa 1.2 concluída: interface inteira portada para TypeScript estrito, CSS modular, `LocalStore` provisório, 31 testes. Corrigido aviso de transição de tema (também no protótipo, republicado) | 1.3: SQLite/IndexedDB |
 | 2026-12-03 | Tarefa 1.3 concluída: `DexieStore` (IndexedDB), migração automática do localStorage, reserva em 3 níveis, contrato de testes nas 2 implementações; 50 testes | 1.4: importar o backup do protótipo |
+| 2026-12-03 | Tarefas 1.4 e 1.5 concluídas: backup do protótipo exportado; Baixar/Importar backup nas configurações; formato versionado; 57 testes | 1.6: PWA |

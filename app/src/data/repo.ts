@@ -15,6 +15,8 @@ export interface EntriesRepo {
   remove(id: string): Promise<void>;
   /** Importa entradas de fora (ex.: JSON do protótipo). Normaliza, ignora inválidas e ids repetidos. Devolve quantas entraram. */
   importMany(raw: unknown[]): Promise<number>;
+  /** Todas as entradas, para o backup. */
+  allEntries(): Promise<Entry[]>;
 }
 
 export interface PrefsRepo {
@@ -28,6 +30,8 @@ export interface CorrectionsRepo {
   recent(limit: number): Promise<Correction[]>;
   record(entryId: string, c: Correction): Promise<void>;
   forget(entryId: string): Promise<void>;
+  /** Todas as correções, por id da entrada, para o backup. */
+  allCorrections(): Promise<Record<string, Correction>>;
 }
 
 export type AppStore = EntriesRepo & PrefsRepo & CorrectionsRepo;

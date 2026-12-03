@@ -97,6 +97,9 @@ export class LocalStore implements AppStore {
     this.write(KEYS.corrections, { ...this.corrections(), [entryId]: c });
   }
 
+  async allEntries(): Promise<Entry[]> { return this.entries.map((e) => ({ ...e })); }
+  async allCorrections(): Promise<Record<string, Correction>> { return this.corrections(); }
+
   async forget(entryId: string): Promise<void> {
     const all = this.corrections();
     delete all[entryId];

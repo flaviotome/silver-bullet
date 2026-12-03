@@ -2,6 +2,7 @@ import './styles/index.css';
 import { localClassifier } from './ai/classifier';
 import { openStore, safeKeyValue, type StoreKind } from './data/open-store';
 import { submit } from './ui/actions';
+import { bindBackup } from './ui/backup';
 import { $ } from './ui/dom';
 import { bindDragGlobal } from './ui/drag';
 import { load, loadCorrections, watchPending } from './ui/loader';
@@ -38,6 +39,7 @@ async function start(): Promise<void> {
   quiet(applyPrefs);
   setRenderer(render);
   bindSettings();
+  bindBackup();
   bindTip();
   bindMenu();
   bindDragGlobal();

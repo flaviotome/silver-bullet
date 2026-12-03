@@ -117,6 +117,15 @@ export function storeContract(name: string, make: () => Promise<AppStore>): void
       expect((await s.recent(5)).map((c) => c.texto)).toEqual(['Parar de tomar refrigerante']);
     });
 
+    it('allEntries e allCorrections devolvem tudo, para o backup', async () => {
+      const s = await make();
+      await s.create({ ...base, data: '2026-12-01', texto: 'a' });
+      await s.create({ ...base, data: '2027-03-01', texto: 'b' });
+      await s.record('x', { texto: 'a', de: 'Tarefa', para: 'Nota', criado: '2026-12-03T10:00:00Z' });
+      expect((await s.allEntries()).map((e) => e.texto).sort()).toEqual(['a', 'b']);
+      expect(await s.allCorrections()).toEqual({ x: { texto: 'a', de: 'Tarefa', para: 'Nota', criado: '2026-12-03T10:00:00Z' } });
+    });
+
     it('importMany normaliza, ignora inválidos e não duplica', async () => {
       const s = await make();
       const raw = [

@@ -128,6 +128,15 @@ export class DexieStore implements AppStore {
     await this.db.corrections.delete(entryId);
   }
 
+  async allEntries(): Promise<Entry[]> {
+    return this.db.entries.orderBy('dia').toArray();
+  }
+
+  async allCorrections(): Promise<Record<string, Correction>> {
+    const rows = await this.db.corrections.toArray();
+    return Object.fromEntries(rows.map(({ entryId, ...c }) => [entryId, c]));
+  }
+
   /**
    * Traz, uma única vez, os dados que estavam no localStorage (versão anterior do app).
    * Os dados antigos ficam onde estavam, como cópia de segurança.
