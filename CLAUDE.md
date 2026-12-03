@@ -4,7 +4,8 @@
 - Ao terminar uma tarefa: marque `[x]` no plano, atualize "Próximo passo" e acrescente uma linha ao "Log de sessões".
 - Protótipo em produção: artefato `c7beb8e8-a26b-4ac9-a3a4-402c30864eae`, código em `bujo.html`. Para republicar, use `publish_files` com o slug e a versão atual (veja com `get_artifact`).
 - App novo em `app/` (Vite + TypeScript). Comandos: `npm --prefix app test`, `npm --prefix app run build`. Prévia: configuração `app-dev` em `.claude/launch.json` (porta 5173).
-- Estrutura: `src/domain` (tipos e datas, sem DOM), `src/ai` (classificação), `src/data` (contratos de repositório), `src/ui` (interface), `src/styles`. Lógica pura sempre com teste ao lado (`*.test.ts`).
+- Estrutura: `src/domain` (tipos e datas, sem DOM), `src/ai` (classificação), `src/data` (armazenamento), `src/ui` (interface), `src/styles`. Lógica pura sempre com teste ao lado (`*.test.ts`).
+- Dados: tudo passa pela interface `AppStore` (`data/repo.ts`). Implementações: `DexieStore` (IndexedDB, principal) e `LocalStore` (reserva). Toda implementação nova precisa passar `storeContract` (`data/store-contract.ts`). Esquema do Dexie: só acrescente versões, nunca edite as existentes.
 - Regex com palavras em português: não use `\b` perto de letras acentuadas; use `(?<!\p{L})…(?!\p{L})` com a flag `u`.
 - UX por padrão: anime toda mudança de estado (~200–350 ms, ease-out), respeite `prefers-reduced-motion`, não anime no primeiro carregamento e mantenha o foco de teclado coerente.
 - Interface em português do Brasil.

@@ -1,7 +1,7 @@
 import { today } from '../domain/dates';
 import type { Correction, Entry, Prefs } from '../domain/types';
 import type { Classifier } from '../ai/classifier';
-import type { LocalStore } from '../data/local-store';
+import type { AppStore } from '../data/repo';
 
 export type View = 'dia' | 'mes';
 
@@ -27,7 +27,7 @@ export const fx = {
 /** Enquanto arrasta ou com menu aberto, redesenhar destruiria o que está na mão: adia. */
 export const ui = { dragging: false, menuOpen: false, needRender: false };
 
-export const services = {} as { store: LocalStore; classifier: Classifier };
+export const services = {} as { store: AppStore; classifier: Classifier };
 
 let renderer: () => void = () => {};
 export const setRenderer = (fn: () => void): void => { renderer = fn; };

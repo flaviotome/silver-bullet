@@ -2,7 +2,8 @@ import type { Correction, Entry, Prefs } from '../domain/types';
 
 /**
  * Contrato único de dados. A interface não sabe onde os dados moram:
- * implementação local (SQLite/IndexedDB) na fase 1, com sync (PowerSync + Supabase) na fase 2.
+ * IndexedDB (`DexieStore`) hoje; com sync (fase 2) amanhã. `LocalStore` (localStorage) é a reserva.
+ * Toda implementação passa pela mesma bateria de testes (`store-contract.ts`).
  */
 export interface EntriesRepo {
   /** Assina as entradas com `dia` no intervalo [from, to]. Chama `onChange` a cada mudança. Devolve a função para cancelar. */
@@ -12,11 +13,15 @@ export interface EntriesRepo {
   create(entry: Omit<Entry, 'id'> & { id?: string }): Promise<Entry>;
   update(id: string, patch: Partial<Omit<Entry, 'id'>>): Promise<void>;
   remove(id: string): Promise<void>;
+  /** Importa entradas de fora (ex.: JSON do protótipo). Normaliza, ignora inválidas e ids repetidos. Devolve quantas entraram. */
+  importMany(raw: unknown[]): Promise<number>;
 }
 
 export interface PrefsRepo {
   load(): Promise<Prefs | null>;
   save(prefs: Prefs): Promise<void>;
+  /** Leitura síncrona (cópia em cache) para aplicar o layout antes do primeiro desenho, sem "piscar". */
+  peekPrefs(): Prefs | null;
 }
 
 export interface CorrectionsRepo {
@@ -24,3 +29,5 @@ export interface CorrectionsRepo {
   record(entryId: string, c: Correction): Promise<void>;
   forget(entryId: string): Promise<void>;
 }
+
+export type AppStore = EntriesRepo & PrefsRepo & CorrectionsRepo;

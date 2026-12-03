@@ -1,6 +1,6 @@
 import { dayOf } from '../domain/dates';
 import { isStatus, isTipo, type Correction, type Entry, type Prefs } from '../domain/types';
-import type { CorrectionsRepo, EntriesRepo, PrefsRepo } from './repo';
+import type { AppStore } from './repo';
 
 /** Subconjunto de `Storage` usado aqui; facilita testar com um armazenamento falso. */
 export interface KeyValue {
@@ -11,10 +11,10 @@ export interface KeyValue {
 const KEYS = { entries: 'bujo:entries', prefs: 'bujo:prefs', corrections: 'bujo:corrections' } as const;
 
 /**
- * Armazenamento local provisório (localStorage), com assinaturas ao vivo.
- * Será trocado por SQLite + sync na tarefa 1.3 sem mudar a interface (`EntriesRepo`).
+ * Armazenamento em localStorage, com assinaturas ao vivo.
+ * Reserva para quando o IndexedDB não está disponível (ver `DexieStore`).
  */
-export class LocalStore implements EntriesRepo, PrefsRepo, CorrectionsRepo {
+export class LocalStore implements AppStore {
   private entries: Entry[];
   private listeners = new Set<() => void>();
   private kv: KeyValue;
@@ -104,7 +104,7 @@ export class LocalStore implements EntriesRepo, PrefsRepo, CorrectionsRepo {
   }
 
   /** Importa entradas (ex.: JSON exportado do protótipo). Ignora ids repetidos. Devolve quantas entraram. */
-  importMany(raw: unknown[]): number {
+  async importMany(raw: unknown[]): Promise<number> {
     const have = new Set(this.entries.map((e) => e.id));
     const fresh = raw.map(normalizeEntry).filter((e): e is Entry => e !== null && !have.has(e.id));
     this.entries.push(...fresh);

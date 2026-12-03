@@ -4,7 +4,7 @@
 > **Como usar com o Claude:** "Leia `PLANO-APP.md` e continue a partir da próxima tarefa aberta."
 > Ao terminar uma tarefa: marque `[x]`, registre no **Log de sessões** (fim do arquivo) e atualize "Próximo passo".
 
-**Próximo passo:** Fase 1, tarefa 1.3: trocar o armazenamento provisório (`LocalStore`, localStorage) por SQLite/IndexedDB, mantendo a interface `EntriesRepo`.
+**Próximo passo:** Fase 1, tarefa 1.4: exportar os dados do protótipo (ferramentas de banco do artefato) e criar "Importar backup (JSON)" nas configurações do app.
 
 ---
 
@@ -114,14 +114,17 @@ Legenda de responsável: 🤖 Claude · 👤 você · 🤝 juntos (o Claude prep
   - [x] interface portada para `ui/` (TypeScript estrito): dia, mês, painel, chat, configurações, dica, menu "tipo", arrastar, desfazer, animações e atalhos
   - [x] lógica pura de entradas (`domain/entries.ts`) e classificador com validação da resposta da IA (`ai/classifier.ts`, pronto para a fase 3)
   - Fora do app novo, de propósito: importar/exportar do Notion (específico do artefato) e a IA (volta na fase 3, pelo servidor)
-- [ ] 1.3 🤖 Camada de dados com interface única (`EntriesRepo`) e implementação local em SQLite/IndexedDB
+- [x] 1.3 🤖 Camada de dados com interface única (`AppStore`) e implementação local em IndexedDB
   - [x] contratos `EntriesRepo`, `PrefsRepo`, `CorrectionsRepo` (`data/repo.ts`)
   - [x] implementação provisória `LocalStore` (localStorage, assinaturas ao vivo, importação normalizada)
-  - [ ] implementação definitiva em SQLite/IndexedDB
+  - [x] `DexieStore` (IndexedDB via Dexie 4): assinaturas ao vivo, inclusive entre abas; índice composto para pendentes
+  - [x] migração automática, uma única vez, do localStorage para o IndexedDB (a cópia antiga fica como backup)
+  - [x] reserva automática: IndexedDB → localStorage → só memória (com aviso na tela)
+  - [x] a mesma bateria de testes de contrato (`store-contract.ts`) roda contra as duas implementações
 - [ ] 1.4 🤖 Importar o JSON exportado do protótipo
 - [ ] 1.5 🤖 Testes (Vitest) da classificação heurística, das datas e do repositório
   - [x] datas e classificação local: 12 testes passando
-  - [x] repositório provisório, entradas e classificador: 31 testes no total
+  - [x] repositórios (contrato rodando em IndexedDB e localStorage), entradas e classificador: 50 testes no total
 - [ ] 1.6 🤖 PWA: manifest, ícones, service worker e uso offline
 - **Pronto quando:** o app roda localmente, offline, com os dados atuais importados.
 
@@ -206,6 +209,7 @@ Legenda de responsável: 🤖 Claude · 👤 você · 🤝 juntos (o Claude prep
 | 2026-12-03 | Banco do artefato no lugar do Notion como principal | Velocidade, atualização ao vivo, sem pedir permissão |
 | 2026-12-03 | Layout néon chamado "Moderno" (não "Tron") | Tron é marca registrada |
 | 2026-12-03 | Arquitetura local-first: SQLite + PowerSync + Supabase | Offline, barato, escala suficiente |
+| 2026-12-03 | Banco local: IndexedDB via Dexie (não SQLite) | Leve, estável no navegador e no WebView do Capacitor, assinaturas ao vivo prontas. Na fase 2, o sync troca só a implementação de `AppStore` (Dexie Cloud usa o mesmo banco; PowerSync exigiria uma migração única, que o contrato de testes cobre) |
 | 2026-12-03 | Repositório público no GitHub | Escolha do dono. Nunca commitar chaves ou `.env`; segredos ficam no Supabase/CI |
 | 2026-12-03 | Um só código: Capacitor (celular) + PWA (desktop/web) | Menos manutenção |
 
@@ -213,6 +217,7 @@ Legenda de responsável: 🤖 Claude · 👤 você · 🤝 juntos (o Claude prep
 - [ ] Pessoa física ou CNPJ para publicar?
 - [ ] Nome comercial do app e domínio
 - [ ] Vai cobrar? Se sim, modelo (assinatura ou compra única) e preço
+- [ ] Sync da fase 2: **Dexie Cloud** (menos trabalho, mesmo banco) ou **PowerSync + Supabase** (mais controle, Postgres próprio)?
 - [ ] Tauri no desktop ou só PWA?
 - [ ] Criptografia de ponta a ponta das entradas (diário é sensível): agora ou depois?
 
@@ -225,3 +230,4 @@ Legenda de responsável: 🤖 Claude · 👤 você · 🤝 juntos (o Claude prep
 | 2026-12-03 | Fase 1 iniciada: git local, Vite + TS em `app/`, domínio (tipos, datas), classificação local, contratos de dados, CSS portado, 12 testes, build OK. Os testes acharam um defeito: "amanhã" com til não era reconhecido offline (corrigido também no protótipo e republicado) | 1.1 concluída: commit `d8443cb` no GitHub |
 | 2026-12-03 | Repositório publicado em github.com/flaviotome/silver-bullet; tarefa 1.1 concluída | 1.2: portar a interface |
 | 2026-12-03 | Tarefa 1.2 concluída: interface inteira portada para TypeScript estrito, CSS modular, `LocalStore` provisório, 31 testes. Corrigido aviso de transição de tema (também no protótipo, republicado) | 1.3: SQLite/IndexedDB |
+| 2026-12-03 | Tarefa 1.3 concluída: `DexieStore` (IndexedDB), migração automática do localStorage, reserva em 3 níveis, contrato de testes nas 2 implementações; 50 testes | 1.4: importar o backup do protótipo |
