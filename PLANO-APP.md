@@ -4,6 +4,8 @@
 > **Como usar com o Claude:** "Leia `PLANO-APP.md` e continue a partir da próxima tarefa aberta."
 > Ao terminar uma tarefa: marque `[x]`, registre no **Log de sessões** (fim do arquivo) e atualize "Próximo passo".
 
+**App publicado (teste):** https://flaviotome.github.io/silver-bullet/ (instalável, offline; dados só no aparelho, sem IA ainda)
+
 **Próximo passo:** **Fase 1 concluída.** Antes da Fase 2, 👤 decidir o sync (Dexie Cloud ou PowerSync + Supabase, ver "Questões em aberto"). Depois, 2.1.
 
 ---
@@ -155,8 +157,9 @@ Legenda de responsável: 🤖 Claude · 👤 você · 🤝 juntos (o Claude prep
 - **Pronto quando:** classificação igual ou melhor que a do protótipo, com custo por usuário medido.
 
 ### Fase 4 — PWA no ar (uso real)
-- [ ] 4.1 👤 Domínio (opcional) e conta na Vercel, Netlify ou Cloudflare Pages
-- [ ] 4.2 🤖 Deploy automático a cada `main` (CI no GitHub Actions)
+- [x] 4.1 👤 Hospedagem: **GitHub Pages** (grátis, sem conta nova), ativado pelo dono no branch `gh-pages`. Domínio próprio: opcional, depois
+- [x] 4.2 🤖 Deploy automático a cada `main` (workflow `.github/workflows/deploy.yml`: testes → build com `BASE_PATH` → `gh-pages`). Só publica se os testes passarem
+  - [x] verificado em Chrome real: abre, instalável (0 erros de instalabilidade), 12 arquivos em cache, funciona offline, 0 erros no console
 - [ ] 4.3 🤖 Sentry e métricas básicas
 - [ ] 4.4 🤖 Exportar dados (JSON) e **excluir conta** dentro do app (exportar já existe desde a 1.4)
 - [ ] 4.5 👤 Usar no dia a dia por 1–2 semanas; 🤖 corrigir o que aparecer
@@ -245,3 +248,4 @@ Legenda de responsável: 🤖 Claude · 👤 você · 🤝 juntos (o Claude prep
 | 2026-12-03 | Tarefa 1.3 concluída: `DexieStore` (IndexedDB), migração automática do localStorage, reserva em 3 níveis, contrato de testes nas 2 implementações; 50 testes | 1.4: importar o backup do protótipo |
 | 2026-12-03 | Tarefas 1.4 e 1.5 concluídas: backup do protótipo exportado; Baixar/Importar backup nas configurações; formato versionado; 57 testes | 1.6: PWA |
 | 2026-12-03 | Tarefa 1.6 concluída e **Fase 1 completa**: PWA instalável e offline, ícones, aviso de nova versão. Achado e corrigido defeito que desligava o offline (manifest duplicado no precache), com checagem no build | 👤 decidir o sync da fase 2 |
+| 2026-12-03 | Publicação no GitHub Pages: workflow de testes + deploy; site verificado (instalável, offline, sem erros). Adianta 4.1 e 4.2 | 👤 decidir o sync da fase 2 |
