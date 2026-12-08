@@ -1,4 +1,5 @@
-# Publica o app no GitHub Pages a cada push na main que mexa no app.
+# Publica o app no GitHub Pages a cada push na main que mexa no app ou nas migrações do Supabase
+# (os testes do app também testam as migrações).
 # Endereço: https://<usuário>.github.io/<repositório>/
 # Só publica se os testes e o build (com a checagem do service worker) passarem.
 name: Publicar app
@@ -6,7 +7,7 @@ name: Publicar app
 on:
   push:
     branches: [main]
-    paths: ['app/**', '.github/workflows/deploy.yml']
+    paths: ['app/**', 'supabase/**', '.github/workflows/deploy.yml']
   workflow_dispatch:
 
 permissions:

@@ -6,7 +6,7 @@
 
 **App publicado (teste):** https://flaviotome.github.io/silver-bullet/ (instalável, offline; dados só no aparelho, sem IA ainda)
 
-**Próximo passo:** **Fase 1 concluída.** Antes da Fase 2, 👤 decidir o sync (Dexie Cloud ou PowerSync + Supabase, ver "Questões em aberto"). Depois, 2.1.
+**Próximo passo:** **Fase 2.** 🤖 2.3 (login) e 2.4 (motor de sync no app). Supabase já ligado e com o esquema aplicado.
 
 ---
 
@@ -78,8 +78,8 @@ Numa sessão do Claude com as ferramentas de artefato: `db_list` no slug acima, 
    │ Celular      │ Desktop          │ Web          │
    │ Capacitor    │ PWA (ou Tauri)   │ PWA          │
    └──────┬───────┴────────┬─────────┴──────┬───────┘
-          └──── SQLite local (offline) ─────┘
-                           │ sync: PowerSync
+          └─── IndexedDB local (Dexie) ─────┘
+                           │ sync próprio (push/pull)
                 ┌──────────▼──────────┐
                 │ Supabase            │ Postgres + Auth + RLS + backups
                 │ Edge Function ──────┼──► API do Claude (modelo pequeno, ex. Haiku)
@@ -91,8 +91,8 @@ Numa sessão do Claude com as ferramentas de artefato: `db_list` no slug acima, 
 | Interface | Vite + TypeScript, reaproveitando o CSS e a lógica do `bujo.html` | — |
 | Celular | Capacitor | — |
 | Desktop | PWA instalável | Tauri, se precisar de instalador ou loja |
-| Banco local | SQLite (via PowerSync) | Dexie.js (IndexedDB) |
-| Sync | PowerSync | Dexie Cloud (mais simples, menos flexível) |
+| Banco local | Dexie.js (IndexedDB) | — |
+| Sync | Próprio: fila local + upsert/pull no Supabase, mesclagem por campo no servidor | PowerSync, se o sync próprio ficar complexo |
 | Nuvem | Supabase | — |
 | IA | Edge Function `classificar`, com limite diário por usuário | — |
 | Build do iOS (sem Mac) | GitHub Actions com runner macOS, ou Codemagic | — |
@@ -142,11 +142,23 @@ Legenda de responsável: 🤖 Claude · 👤 você · 🤝 juntos (o Claude prep
 - **Pronto quando:** o app roda localmente, offline, com os dados atuais importados. ✅
 
 ### Fase 2 — Nuvem: login, sync e segurança
-- [ ] 2.1 👤 Criar conta e projeto no Supabase; `supabase login` no terminal
-- [ ] 2.2 🤖 Migrações SQL (`entries`, `settings`, `corrections`) + **RLS** (cada usuário só vê o que é seu)
+Sync próprio (decisão de 2026-12-07). Como funciona:
+- Cada linha guarda `versions` (jsonb): para cada campo, o horário da última mudança feita no aparelho.
+- **Envio (push):** o aparelho grava as mudanças numa fila local e faz *upsert* no Supabase. Um gatilho no servidor mescla **campo a campo**: vence o horário mais recente (empate: fica o que já estava).
+- **Recebimento (pull):** o aparelho pede as linhas com `updated_at` (horário do servidor) maior que o último visto, com uma folga de segurança; aplicar duas vezes não muda nada.
+- **Exclusão:** só lógica (`deleted = true`, também mesclada por campo). Exclusão definitiva só ao excluir a conta (cascata a partir de `auth.users`).
+- Supabase Realtime só avisa que há novidade; quem traz os dados é sempre o pull.
+
+- [x] 2.1 👤 Criar conta e projeto no Supabase; 🤝 CLI (`npx.cmd supabase`), `supabase login` e `supabase link`
+  - projeto `kwjhcysyukczkfjmhxsf` (região us-east-2, Ohio); configuração em `supabase/config.jsonc`. Comandos no projeto real precisam de `--remote`
+- [x] 2.2 🤖 Migrações SQL (`entries`, `settings`, `corrections`) + **RLS** + mesclagem por campo no servidor, testadas localmente com PGlite
+  - [x] `supabase/migrations/20261207120000_esquema_inicial.sql`: 3 tabelas, chave `(user_id, id)`, validações (tipo, status, data, até 200 caracteres), gatilhos de inserção e mesclagem, RLS, sem DELETE/TRUNCATE pela API, cascata ao excluir a conta, Realtime
+  - [x] relógio adiantado limitado a "agora + 5 min"; envio sem nada novo não grava nem move o cursor
+  - [x] 20 testes em `app/src/data/server-schema.test.ts` (PGlite simulando `auth.uid()` e os papéis do Supabase); conferido que falham se a RLS, a mesclagem ou o bloqueio de DELETE forem removidos. O CI roda também quando `supabase/` muda
+  - [x] aplicada no projeto real (`supabase db push --remote`); conferido: visitante sem login recebe "permission denied" nas 3 tabelas; `db lint` sem problemas
 - [ ] 2.3 🤖 Login: link mágico por e-mail + Google + Apple (o login da Apple é obrigatório no iOS se houver outro login social)
-- [ ] 2.4 👤 Criar instância no PowerSync e colar as credenciais · 🤖 configurar regras de sync
-- [ ] 2.5 🤖 Indicador de sync ("sincronizado", "pendente", "offline") e resolução de conflito (última escrita vence, por campo)
+- [ ] 2.4 🤖 Motor de sync no app: nova versão do esquema Dexie (`versions`, fila de envio, cursor), push, pull, Realtime; o contrato de testes continua valendo
+- [ ] 2.5 🤖 Indicador de sync ("sincronizado", "pendente", "offline") e primeiro login num aparelho que já tem dados (juntar, sem apagar nada)
 - **Pronto quando:** dois aparelhos com a mesma conta veem as mesmas entradas, inclusive depois de ficar offline.
 
 ### Fase 3 — IA no servidor
@@ -208,7 +220,6 @@ Legenda de responsável: 🤖 Claude · 👤 você · 🤝 juntos (o Claude prep
 | Item | Mensal |
 |---|---|
 | Supabase | US$ 0 → US$ 25 (Pro, com backups) |
-| PowerSync | US$ 0 no plano grátis (confirmar limites) |
 | Hospedagem da PWA | US$ 0 |
 | API do Claude | variável; definir teto no Console e medir na fase 3 |
 | Apple + Google | ~US$ 8/mês diluído + US$ 25 uma vez |
@@ -227,12 +238,13 @@ Legenda de responsável: 🤖 Claude · 👤 você · 🤝 juntos (o Claude prep
 | 2026-12-03 | Manter 4 vulnerabilidades moderadas do `npm audit` (glob/minimatch dentro do `workbox-build`) | Só existem no build, não no app entregue; a correção automática rebaixaria o plugin para versão incompatível. Rever quando sair `vite-plugin-pwa` novo |
 | 2026-12-03 | Repositório público no GitHub | Escolha do dono. Nunca commitar chaves ou `.env`; segredos ficam no Supabase/CI |
 | 2026-12-03 | Um só código: Capacitor (celular) + PWA (desktop/web) | Menos manutenção |
+| 2026-12-07 | Sync da fase 2: **Supabase + sync próprio** sobre o Dexie (não Dexie Cloud, não PowerSync) | O Supabase já entra para login, RLS e a IA; um só fornecedor; mantém o `DexieStore` e o contrato de testes; facilita criptografia de ponta a ponta depois. PowerSync fica como plano B |
 
 ## 9. Questões em aberto
 - [ ] Pessoa física ou CNPJ para publicar?
 - [ ] Nome comercial do app e domínio
 - [ ] Vai cobrar? Se sim, modelo (assinatura ou compra única) e preço
-- [ ] Sync da fase 2: **Dexie Cloud** (menos trabalho, mesmo banco) ou **PowerSync + Supabase** (mais controle, Postgres próprio)?
+- [x] Sync da fase 2: Supabase + sync próprio (ver Decisões, 2026-12-07)
 - [ ] Tauri no desktop ou só PWA?
 - [ ] Criptografia de ponta a ponta das entradas (diário é sensível): agora ou depois?
 
@@ -250,3 +262,4 @@ Legenda de responsável: 🤖 Claude · 👤 você · 🤝 juntos (o Claude prep
 | 2026-12-03 | Tarefa 1.6 concluída e **Fase 1 completa**: PWA instalável e offline, ícones, aviso de nova versão. Achado e corrigido defeito que desligava o offline (manifest duplicado no precache), com checagem no build | 👤 decidir o sync da fase 2 |
 | 2026-12-03 | Publicação no GitHub Pages: workflow de testes + deploy; site verificado (instalável, offline, sem erros). Adianta 4.1 e 4.2 | 👤 decidir o sync da fase 2 |
 | 2026-12-03 | Pedido do dono (usando o app no celular): botão "+" no título de cada seção abre uma linha de digitação no fim da seção; o tipo é o da seção; Enter salva e continua, Esc/× fecha, sair do campo salva. Tocar em "nada por aqui" também abre. No Minimalista, seções vazias aparecem discretas. 61 testes | 👤 decidir o sync da fase 2 |
+| 2026-12-07 | Código clonado numa máquina nova (Windows). 👤 Sync decidido: Supabase + sync próprio; fase 2 reescrita. Tarefa 2.2: migração com RLS e mesclagem por campo, testada no PGlite; 81 testes. 2.1: Supabase ligado e migração aplicada no projeto real | 🤖 2.3 / 2.4 |
