@@ -56,7 +56,7 @@ async function start(): Promise<void> {
   const cloud = cloudConfig();
   if (cloud) {
     services.auth = createSupabaseAuth(cloud, appUrl(location.origin, import.meta.env.BASE_URL), kv);
-    bindAccount(services.auth, kv);
+    bindAccount(services.auth, kv, { codeEntry: import.meta.env.VITE_AUTH_CODE === '1' });
   }
 
   // 2. Abre o banco e passa a ouvir os dados.

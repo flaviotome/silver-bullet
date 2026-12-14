@@ -6,7 +6,7 @@
 
 **App publicado (teste):** https://flaviotome.github.io/silver-bullet/ (instalável, offline; dados só no aparelho, sem IA ainda)
 
-**Próximo passo:** **Fase 2.** Terminar a 2.3: 👤 `npx supabase login` no terminal e a variável `SUPABASE_PUBLISHABLE_KEY` no GitHub; 🤖 enviar a configuração de login ao Supabase; 🤝 testar o login de verdade. Depois, 🤖 2.4 (motor de sync). Pode ser feito a qualquer momento, sem servidor: I.1 (botão "Adicionar ao Google Agenda", seção "Integrações").
+**Próximo passo:** **Fase 2.** Fechar a 2.3: 🤝 testar o login por link (PC) e 👤 criar a variável `SUPABASE_PUBLISHABLE_KEY` no GitHub. Em paralelo dá para seguir com 🤖 2.4 (motor de sync), que não depende do teste. Pode ser feito a qualquer momento, sem servidor: I.1 (botão "Adicionar ao Google Agenda").
 
 ---
 
@@ -161,12 +161,14 @@ Sync próprio (decisão de 2026-12-07). Como funciona:
   - [x] Google e Apple: botões prontos, aparecem sozinhos quando o provedor for ligado no Supabase (lidos de `/auth/v1/settings`)
   - [x] login é opcional: sem conta o app funciona igual. Sem `VITE_SUPABASE_KEY` no build, a seção nem aparece
   - [x] `data/auth.ts` (regras puras), `data/supabase-auth.ts` (implementação), `ui/account.ts`; cliente do Supabase carregado sob demanda; 29 testes novos (110 no total)
-  - [x] `supabase/config.jsonc`: endereço do app, URLs de retorno (Pages, 5173, 4173) e modelos de e-mail em português com o código (`supabase/templates/`)
-  - [ ] 👤 `npx supabase login` no terminal → 🤖 `supabase config push` (envia URLs e modelos) e pegar a chave publicável para o `app/.env.local`
+  - [x] `supabase/config.jsonc` enviado ao projeto real (`config push`): endereço do app, URLs de retorno (Pages, 5173, 4173), código de 6 dígitos; chave publicável no `app/.env.local`
+  - [x] **Só link por enquanto** (escolha do dono): o plano grátis recusa modelo de e-mail próprio sem SMTP, e o modelo padrão não traz o código. O campo de código fica escondido; volta com `VITE_AUTH_CODE=1` quando houver SMTP. Modelos prontos em `supabase/templates/` (fora do `config.jsonc` até lá)
+  - Limite do link: precisa abrir no **mesmo navegador** em que foi pedido (PKCE); no iPhone com o app instalado, não funciona até ter o código
   - [ ] 👤 GitHub → Settings → Secrets and variables → Actions → **Variables**: `SUPABASE_PUBLISHABLE_KEY` (a chave publicável não é segredo, mas fica fora do código)
-  - [ ] 🤝 testar o login de verdade (PC e celular)
+  - [ ] 🤝 testar o login de verdade no PC: http://localhost:5173 no navegador de sempre → Conta → Receber link → clicar no e-mail no mesmo navegador
+  - [ ] 👤 SMTP próprio (ex.: Resend) → 🤖 reativar modelos e código. Obrigatório antes de abrir o app para outras pessoas
   - [ ] 👤 Google: cliente OAuth no Google Cloud, colado no Supabase (Authentication → Providers). Apple: depende da conta de desenvolvedor (5.1)
-  - Limite: o e-mail embutido do Supabase manda ~2 e-mails por hora e só para membros da organização. Para outros usuários, SMTP próprio (ex.: Resend) antes de abrir o app
+  - Limite: o e-mail embutido do Supabase manda ~2 e-mails por hora, em inglês, e só para membros da organização
 - [ ] 2.4 🤖 Motor de sync no app: nova versão do esquema Dexie (`versions`, fila de envio, cursor), push, pull, Realtime; o contrato de testes continua valendo
 - [ ] 2.5 🤖 Indicador de sync ("sincronizado", "pendente", "offline") e primeiro login num aparelho que já tem dados (juntar, sem apagar nada)
 - **Pronto quando:** dois aparelhos com a mesma conta veem as mesmas entradas, inclusive depois de ficar offline.
@@ -272,7 +274,7 @@ Quase todas precisam de servidor: funções, agendamento (cron) e segredos. Por 
 | 2026-12-03 | Repositório público no GitHub | Escolha do dono. Nunca commitar chaves ou `.env`; segredos ficam no Supabase/CI |
 | 2026-12-03 | Um só código: Capacitor (celular) + PWA (desktop/web) | Menos manutenção |
 | 2026-12-07 | Sync da fase 2: **Supabase + sync próprio** sobre o Dexie (não Dexie Cloud, não PowerSync) | O Supabase já entra para login, RLS e a IA; um só fornecedor; mantém o `DexieStore` e o contrato de testes; facilita criptografia de ponta a ponta depois. PowerSync fica como plano B |
-| 2026-12-14 | Login por **código de 6 dígitos no e-mail**, com o link como atalho | No iPhone, o app instalado e o Safari não dividem a sessão: o link abriria no lugar errado. O código funciona em qualquer aparelho |
+| 2026-12-14 | Login por **código de 6 dígitos no e-mail**, com o link como atalho (código adiado até haver SMTP próprio; por ora, só link) | No iPhone, o app instalado e o Safari não dividem a sessão: o link abriria no lugar errado. O código funciona em qualquer aparelho. O plano grátis do Supabase só aceita modelo de e-mail com SMTP próprio |
 | 2026-12-14 | Chave publicável do Supabase como variável do GitHub e `.env.local`, não no código | Não é segredo (vai no app publicado e a RLS protege os dados), mas fica fácil de trocar e segue a regra de não commitar chaves |
 
 ## 9. Questões em aberto
@@ -302,3 +304,4 @@ Quase todas precisam de servidor: funções, agendamento (cron) e segredos. Por 
 | 2026-12-07 | Código clonado numa máquina nova (Windows). 👤 Sync decidido: Supabase + sync próprio; fase 2 reescrita. Tarefa 2.2: migração com RLS e mesclagem por campo, testada no PGlite; 81 testes. 2.1: Supabase ligado e migração aplicada no projeto real | 🤖 2.3 / 2.4 |
 | 2026-12-14 | Juntados os históricos das duas máquinas: a seção "Integrações" (feita em 04/12 e não enviada) entrou sobre a Fase 2. I.2 passa a pedir migração SQL nova, porque a 2.2 já está aplicada | 🤖 2.3 / 2.4; I.1 a qualquer momento |
 | 2026-12-14 | Tarefa 2.3 (código): seção Conta com login por código/link no e-mail, Google e Apple prontos para ligar, sair, volta do link, offline; configuração e modelos de e-mail do Supabase no repositório; 110 testes. Falta o dono logar a CLI e pôr a chave no GitHub para o login funcionar de verdade | 👤 `supabase login` + variável no GitHub; 🤖 `config push`; 🤝 testar |
+| 2026-12-14 | CLI do Supabase ligada nesta máquina; config de login enviada (URLs, código de 6 dígitos). Modelos de e-mail recusados no plano grátis sem SMTP → dono escolheu só link por enquanto; código atrás de `VITE_AUTH_CODE`. Teste real adiado | 🤝 testar o link; 👤 variável no GitHub; 🤖 2.4 |

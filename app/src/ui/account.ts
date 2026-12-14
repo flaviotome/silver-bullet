@@ -24,6 +24,9 @@ let view: View = { kind: 'loading' };
 let providers: SocialProvider[] = [];
 let busy = false;
 let timer = 0;
+let codeEntry = false;
+
+const what = () => (codeEntry ? 'código' : 'link');
 
 const body = () => $('#acctBody');
 const online = () => navigator.onLine !== false;
@@ -47,7 +50,7 @@ function draw(): DocumentFragment {
         <p class="cap">Entre com seu e-mail para, em breve, sincronizar suas entradas entre aparelhos. Entrar não muda nada do que já está aqui.</p>
         <form class="acct-form" id="acctEmailF" novalidate>
           <input class="acct-in" id="acctEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="seu@email.com" aria-label="E-mail" aria-describedby="acctMsg" enterkeyhint="send" required>
-          <button class="tb pri" type="submit" data-busy-label="Enviando…">Receber código</button>
+          <button class="tb pri" type="submit" data-busy-label="Enviando…">Receber ${what()}</button>
         </form>
         ${providers.length ? `<div class="acct-or" aria-hidden="true"><span>ou</span></div><div class="acct-soc">${providers.map((p) => `<button class="tb" type="button" data-act="oauth" data-provider="${p}">${p === 'google' ? GOOGLE_ICON : ''}<span>${PROVIDER_LABEL[p]}</span></button>`).join('')}</div>` : ''}
         <p class="cap acct-msg" id="acctMsg" role="status"></p>`);
@@ -56,14 +59,16 @@ function draw(): DocumentFragment {
     }
     case 'sent': {
       const f = html(`
-        <p class="cap acct-lead">Mandamos um e-mail para <b class="acct-addr"></b>. Digite o código que chegou ou toque no link do e-mail neste aparelho.</p>
+        ${codeEntry
+          ? `<p class="cap acct-lead">Mandamos um e-mail para <b class="acct-addr"></b>. Digite o código que chegou ou toque no link do e-mail neste aparelho.</p>
         <form class="acct-form" id="acctCodeF" novalidate>
           <input class="acct-in acct-code" id="acctCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Código" aria-label="Código do e-mail" aria-describedby="acctMsg" enterkeyhint="go">
           <button class="tb pri" type="submit" data-busy-label="Entrando…">Entrar</button>
-        </form>
+        </form>`
+          : '<p class="cap acct-lead">Mandamos um link para <b class="acct-addr"></b>. Abra o e-mail neste aparelho e toque no link para entrar.</p>'}
         <div class="acct-links">
           <button class="lk" type="button" data-act="back">Usar outro e-mail</button>
-          <button class="lk" type="button" data-act="resend" id="acctResend">Reenviar código</button>
+          <button class="lk" type="button" data-act="resend" id="acctResend">Reenviar ${what()}</button>
         </div>
         <p class="cap acct-msg" id="acctMsg" role="status"></p>`);
       $('.acct-addr', f).textContent = view.email;
@@ -87,7 +92,7 @@ function draw(): DocumentFragment {
 function focusTarget(): HTMLElement | null {
   const b = body();
   if (view.kind === 'out') return b.querySelector('#acctEmail');
-  if (view.kind === 'sent') return b.querySelector('#acctCode');
+  if (view.kind === 'sent') return b.querySelector('#acctCode') ?? b.querySelector('[data-act=back]');
   if (view.kind === 'in') return b.querySelector('[data-act=out]');
   return null;
 }
@@ -140,7 +145,7 @@ function refresh(): void {
     const wait = resendIn(view.sentAt, Date.now());
     if (btn) {
       btn.disabled = off || busy || wait > 0;
-      btn.textContent = wait > 0 ? `Reenviar código (${wait} s)` : 'Reenviar código';
+      btn.textContent = wait > 0 ? `Reenviar ${what()} (${wait} s)` : `Reenviar ${what()}`;
     }
     clearTimeout(timer);
     if (wait > 0) timer = window.setTimeout(refresh, 1000);
@@ -166,7 +171,7 @@ async function sendCode(email: string, btn: HTMLButtonElement | null, resend = f
       await auth.sendCode(email);
       const p = { email: normalizeEmail(email) ?? email, sentAt: Date.now() };
       savePending(p);
-      if (resend && view.kind === 'sent') { view = { ...view, sentAt: p.sentAt, error: '' }; message('Código reenviado. Use o mais recente.'); refresh(); }
+      if (resend && view.kind === 'sent') { view = { ...view, sentAt: p.sentAt, error: '' }; message(`${codeEntry ? 'Código reenviado' : 'Link reenviado'}. Use o mais recente.`); refresh(); }
       else setView({ kind: 'sent', ...p, error: '' }, { focus: true });
     } catch (e) {
       message(toAuthError(e).message, true);
@@ -279,8 +284,9 @@ async function boot(): Promise<void> {
   }
 }
 
-export function bindAccount(service: AuthService, store: KeyValue): void {
+export function bindAccount(service: AuthService, store: KeyValue, opts: { codeEntry?: boolean } = {}): void {
   auth = service;
+  codeEntry = opts.codeEntry ?? false;
   kv = store;
   $('#acct').hidden = false;
   const b = body();
