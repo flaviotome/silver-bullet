@@ -6,7 +6,7 @@
 
 **App publicado (teste):** https://flaviotome.github.io/silver-bullet/ (instalável, offline; dados só no aparelho, sem IA ainda)
 
-**Próximo passo:** **Fase 2.** 🤖 2.3 (login) e 2.4 (motor de sync no app). Supabase já ligado e com o esquema aplicado.
+**Próximo passo:** **Fase 2.** 🤖 2.3 (login) e 2.4 (motor de sync no app). Supabase já ligado e com o esquema aplicado. Pode ser feito a qualquer momento, sem servidor: I.1 (botão "Adicionar ao Google Agenda", seção "Integrações").
 
 ---
 
@@ -204,6 +204,29 @@ Sync próprio (decisão de 2026-12-07). Como funciona:
 - [ ] 👤 Aprovar cada publicação nas lojas
 - [ ] Backups: Supabase Pro (~US$ 25/mês) quando houver usuários reais
 
+### Integrações (avaliadas em 2026-12-04; entram conforme as fases que as liberam)
+Quase todas precisam de servidor: funções, agendamento (cron) e segredos. Por isso dependem da Fase 2 com Supabase.
+
+| Integração | Sem servidor | Com Supabase (Fase 2/3) | App nativo (Fase 5) |
+|---|---|---|---|
+| Google Agenda | link "Adicionar ao Google Agenda" / `.ics` | login Google + API (ler e escrever) | — |
+| Telegram | — | bot: capturar entradas e enviar resumo/lembretes | — |
+| Notificações | só com o app aberto | Web Push enviado pelo servidor | notificações locais, offline |
+| Alarme de verdade | — | — | Android: alarme exato ou app Relógio · iOS 26: AlarmKit |
+
+- [ ] I.1 🤖 **Agora (sem servidor):** botão "Adicionar ao Google Agenda" em cada Evento (link pré-preenchido; `.ics` como alternativa). O lembrete do próprio Google já toca no celular
+- [ ] I.2 🤖 Campo de lembrete na entrada (ex.: minutos antes), em **nova versão** do esquema Dexie e em **nova migração SQL** (a da 2.2 já está aplicada no projeto real; nunca editar migração aplicada). Pré-requisito de I.3–I.6
+- [ ] I.3 🤝 **Bot do Telegram** (depois da 2.x; IA da Fase 3 opcional)
+  - 👤 criar o bot no @BotFather e guardar o token com `supabase secrets set` · 🤖 Edge Function de webhook
+  - vincular conta por link `t.me/<bot>?start=<código de uso único>`; desvincular nas configurações
+  - mensagem vira entrada (classificador local, depois a IA); resumo diário e lembretes por cron
+  - LGPD: conversas com bots não têm criptografia de ponta a ponta; declarar na política (6.1)
+- [ ] I.4 🤖 **Web Push** (depois da 2.x): chaves VAPID, inscrição no app, cron que envia os lembretes. iPhone: só com o app na tela inicial (iOS 16.4+)
+- [ ] I.5 🤝 **Google Agenda via API** (depois da 2.3)
+  - nível 1: mostrar eventos do Google no dia (somente leitura) · nível 2: mandar Eventos para uma agenda "Bullet Journal" · nível 3: sincronizar nos dois sentidos (conflitos, exclusões, avisos de mudança do Google). Começar pelo 1 e pelo 2
+  - 👤 projeto no Google Cloud e tela de consentimento; a permissão de agenda é "sensível": **verificação do app pelo Google** exige política de privacidade e domínio próprio (até lá, no máximo 100 usuários de teste)
+- [ ] I.6 🤖 **Notificações locais e alarmes** (depois da 5.2): `@capacitor/local-notifications` (iOS: máx. 64 pendentes); alarme exato no Android 14+ pede permissão especial; AlarmKit no iOS 26 (plugin nativo)
+
 ---
 
 ## 6. O que é sempre seu (o Claude não pode fazer)
@@ -245,6 +268,7 @@ Sync próprio (decisão de 2026-12-07). Como funciona:
 - [ ] Nome comercial do app e domínio
 - [ ] Vai cobrar? Se sim, modelo (assinatura ou compra única) e preço
 - [x] Sync da fase 2: Supabase + sync próprio (ver Decisões, 2026-12-07)
+- [ ] Ordem das integrações depois da Fase 2: Telegram primeiro (maior ganho, funciona igual em iOS e Android)?
 - [ ] Tauri no desktop ou só PWA?
 - [ ] Criptografia de ponta a ponta das entradas (diário é sensível): agora ou depois?
 
@@ -262,4 +286,6 @@ Sync próprio (decisão de 2026-12-07). Como funciona:
 | 2026-12-03 | Tarefa 1.6 concluída e **Fase 1 completa**: PWA instalável e offline, ícones, aviso de nova versão. Achado e corrigido defeito que desligava o offline (manifest duplicado no precache), com checagem no build | 👤 decidir o sync da fase 2 |
 | 2026-12-03 | Publicação no GitHub Pages: workflow de testes + deploy; site verificado (instalável, offline, sem erros). Adianta 4.1 e 4.2 | 👤 decidir o sync da fase 2 |
 | 2026-12-03 | Pedido do dono (usando o app no celular): botão "+" no título de cada seção abre uma linha de digitação no fim da seção; o tipo é o da seção; Enter salva e continua, Esc/× fecha, sair do campo salva. Tocar em "nada por aqui" também abre. No Minimalista, seções vazias aparecem discretas. 61 testes | 👤 decidir o sync da fase 2 |
+| 2026-12-04 | Avaliação de integrações (Google Agenda, Telegram, notificações/alarmes) registrada na seção "Integrações" (I.1–I.6). Só I.1 dispensa servidor | 👤 decidir o sync da fase 2; I.1 pode ser feito já |
 | 2026-12-07 | Código clonado numa máquina nova (Windows). 👤 Sync decidido: Supabase + sync próprio; fase 2 reescrita. Tarefa 2.2: migração com RLS e mesclagem por campo, testada no PGlite; 81 testes. 2.1: Supabase ligado e migração aplicada no projeto real | 🤖 2.3 / 2.4 |
+| 2026-12-14 | Juntados os históricos das duas máquinas: a seção "Integrações" (feita em 04/12 e não enviada) entrou sobre a Fase 2. I.2 passa a pedir migração SQL nova, porque a 2.2 já está aplicada | 🤖 2.3 / 2.4; I.1 a qualquer momento |
