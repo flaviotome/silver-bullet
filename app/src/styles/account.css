@@ -1,0 +1,31 @@
+#acct[hidden]{display:none}
+.acct{display:flex;flex-direction:column;gap:10px;overflow:hidden;margin:-4px;padding:4px}
+.acct>p{margin:0}
+.acct b{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+.acct-form{display:flex;gap:8px}
+.acct-in{flex:1;min-width:0;height:44px;padding:0 14px;border:1px solid var(--border);border-radius:var(--rb);background:var(--paper);color:var(--ink);font:16px var(--ui);transition:border-color .16s ease,box-shadow .2s ease}
+.acct-in::placeholder{color:var(--muted)}
+.acct-in:focus{border-color:var(--task)}
+.acct-in:focus-visible{outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--task) 22%,transparent)}
+.acct-code{font-variant-numeric:tabular-nums;letter-spacing:.25em}
+.acct-code::placeholder{letter-spacing:normal}
+.tb.pri{background:var(--task);color:var(--on-ink);border-color:transparent;flex:none}
+.acct .tb:disabled{opacity:.55;cursor:not-allowed}
+.acct .tb[aria-busy=true]{opacity:.7;cursor:progress}
+.acct-or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}
+.acct-or::before,.acct-or::after{content:"";flex:1;height:1px;background:var(--border)}
+.acct-soc{display:flex;flex-direction:column;gap:8px}
+.acct-soc .tb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.acct-links{display:flex;flex-wrap:wrap;gap:4px 18px}
+.lk{background:none;border:0;padding:4px 0;color:var(--task);font:500 13px/18px var(--ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.lk:disabled{color:var(--muted);text-decoration:none;cursor:default}
+.acct-user{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;border:1px solid var(--border);border-radius:14px;background:var(--chip)}
+.acct-user>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.acct-user small{font-size:12px;line-height:16px}
+.acct-user .tb{height:38px;flex:none}
+.av{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--task);color:var(--on-ink);font:600 15px/1 var(--ui)}
+.acct-msg{min-height:18px;transition:color .2s ease}
+.acct-msg.err{color:var(--event)}
+.acct-msg:empty{display:none}
+[data-skin=neon] .acct-in:focus{box-shadow:0 0 0 1px var(--task),0 0 16px -4px var(--task)}
+@media(max-width:480px){.acct-form{flex-direction:column}.acct-form .acct-in{flex:none}.acct-form .tb{width:100%}}

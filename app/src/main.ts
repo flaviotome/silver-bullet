@@ -1,6 +1,10 @@
 import './styles/index.css';
 import { localClassifier } from './ai/classifier';
+import { appUrl } from './data/auth';
 import { openStore, safeKeyValue, type StoreKind } from './data/open-store';
+import { cloudConfig } from './data/supabase';
+import { createSupabaseAuth } from './data/supabase-auth';
+import { bindAccount } from './ui/account';
 import { submit } from './ui/actions';
 import { bindBackup } from './ui/backup';
 import { $ } from './ui/dom';
@@ -48,6 +52,12 @@ async function start(): Promise<void> {
   $<HTMLFormElement>('#f').addEventListener('submit', (e) => void submit(e));
   $('#in').addEventListener('input', () => { if ($('#msg').classList.contains('err')) say(''); });
   requestRender();
+
+  const cloud = cloudConfig();
+  if (cloud) {
+    services.auth = createSupabaseAuth(cloud, appUrl(location.origin, import.meta.env.BASE_URL), kv);
+    bindAccount(services.auth, kv);
+  }
 
   // 2. Abre o banco e passa a ouvir os dados.
   const { store, kind, migrated } = await openStore(kv, persistent);

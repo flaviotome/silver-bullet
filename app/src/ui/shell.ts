@@ -49,6 +49,10 @@ export const shellHTML = `
 <div class="ov" id="ov" hidden>
   <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
     <div class="dlgh"><h2 id="dlgT">Configurações</h2><button class="ib" id="dlgX" aria-label="Fechar">${ICONS.close}</button></div>
+    <section id="acct" aria-labelledby="acctT" hidden>
+      <h3 id="acctT">Conta</h3>
+      <div class="acct" id="acctBody"></div>
+    </section>
     <section>
       <h3>Layout</h3>
       <div class="skins" role="group" aria-label="Layout">

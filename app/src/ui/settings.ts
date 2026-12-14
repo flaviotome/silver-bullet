@@ -114,7 +114,7 @@ export function bindSettings(): void {
   ov.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { e.preventDefault(); closeSettings(); return; }
     if (e.key === 'Tab') {
-      const f = [...ov.querySelectorAll<HTMLElement>('button')];
+      const f = [...ov.querySelectorAll<HTMLElement>('button:not(:disabled), input:not([type=file]):not(:disabled)')].filter((n) => n.getClientRects().length > 0);
       const i = f.indexOf(document.activeElement as HTMLElement);
       if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
       else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
