@@ -25,6 +25,7 @@ let providers: SocialProvider[] = [];
 let busy = false;
 let timer = 0;
 let codeEntry = false;
+let syncLine = 'Conectado';
 
 const what = () => (codeEntry ? 'código' : 'link');
 
@@ -47,7 +48,7 @@ function draw(): DocumentFragment {
       return html('<p class="cap acct-load">Verificando sua conta…</p>');
     case 'out': {
       const f = html(`
-        <p class="cap">Entre com seu e-mail para, em breve, sincronizar suas entradas entre aparelhos. Entrar não muda nada do que já está aqui.</p>
+        <p class="cap">Entre com seu e-mail para sincronizar suas entradas entre aparelhos. Nada do que está aqui é apagado: vai junto para a sua conta.</p>
         <form class="acct-form" id="acctEmailF" novalidate>
           <input class="acct-in" id="acctEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="seu@email.com" aria-label="E-mail" aria-describedby="acctMsg" enterkeyhint="send" required>
           <button class="tb pri" type="submit" data-busy-label="Enviando…">Receber ${what()}</button>
@@ -78,11 +79,12 @@ function draw(): DocumentFragment {
       const f = html(`
         <div class="acct-user">
           <span class="av" aria-hidden="true"></span>
-          <div><b class="acct-addr"></b><small class="cap">Conectado · sincronização em breve</small></div>
+          <div><b class="acct-addr"></b><small class="cap acct-sync" aria-live="polite"></small></div>
           <button class="tb" type="button" data-act="out" data-busy-label="Saindo…">Sair</button>
         </div>
         <p class="cap acct-msg" id="acctMsg" role="status"></p>`);
       $('.av', f).textContent = initial(view.user);
+      $('.acct-sync', f).textContent = syncLine;
       $('.acct-addr', f).textContent = view.user.email ?? (view.user.provider === 'apple' ? 'Conta Apple' : 'Conta conectada');
       return f;
     }
@@ -282,6 +284,12 @@ async function boot(): Promise<void> {
     const typed = body().querySelector<HTMLInputElement>('#acctEmail')?.value ?? view.email;
     setView({ ...view, email: typed });
   }
+}
+
+export function setSyncLine(text: string): void {
+  syncLine = text;
+  const n = document.querySelector('#acctBody .acct-sync');
+  if (n && n.textContent !== text) n.textContent = text;
 }
 
 export function bindAccount(service: AuthService, store: KeyValue, opts: { codeEntry?: boolean } = {}): void {

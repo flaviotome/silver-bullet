@@ -3,27 +3,9 @@
  * sem conta nem Docker. Simula o que o Supabase oferece: `auth.users`, `auth.uid()`,
  * os papéis `anon`/`authenticated` e as permissões padrão (tudo liberado; a migração restringe).
  */
-import { PGlite, type Transaction } from '@electric-sql/pglite';
+import type { PGlite, Transaction } from '@electric-sql/pglite';
 import { beforeAll, describe, expect, it } from 'vitest';
-
-/** Migrações em ordem de nome (o prefixo é a data, como na CLI do Supabase). */
-const MIGRATIONS = Object.entries(
-  import.meta.glob<string>('../../../supabase/migrations/*.sql', { query: '?raw', import: 'default', eager: true }),
-).sort(([a], [b]) => a.localeCompare(b));
-
-const SUPABASE_STUB = `
-  create role anon nologin;
-  create role authenticated nologin;
-  create role service_role nologin bypassrls;
-  create schema auth;
-  create table auth.users (id uuid primary key);
-  create function auth.uid() returns uuid language sql stable
-    as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-  grant usage on schema auth to anon, authenticated, service_role;
-  grant usage on schema public to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
-`;
+import { MIGRATIONS, asUser, startTestServer } from './test-pg';
 
 const A = '00000000-0000-4000-8000-00000000000a';
 const B = '00000000-0000-4000-8000-00000000000b';
@@ -36,13 +18,8 @@ const T3 = '2026-12-07T13:00:00.000Z';
 type Row = Record<string, unknown>;
 let db: PGlite;
 
-/** Roda `fn` numa transação como o usuário `uid` (ou como visitante, se `null`). */
 function as<T>(uid: string | null, fn: (tx: Transaction) => Promise<T>): Promise<T> {
-  return db.transaction(async (tx) => {
-    await tx.query(`select set_config('request.jwt.claim.sub', $1, true)`, [uid ?? '']);
-    await tx.exec(`set local role ${uid ? 'authenticated' : 'anon'}`);
-    return fn(tx);
-  });
+  return asUser(db, uid, fn);
 }
 
 /** Igual ao upsert do supabase-js (PostgREST): insert ... on conflict do update de todas as colunas enviadas. */
@@ -76,11 +53,8 @@ async function read(table: string, where: string, params: unknown[]): Promise<Ro
 const readEntry = (user: string, id: string) => read('entries', 'user_id = $1 and id = $2', [user, id]);
 
 beforeAll(async () => {
-  db = await PGlite.create();
-  await db.exec(SUPABASE_STUB);
   expect(MIGRATIONS.length).toBeGreaterThan(0);
-  for (const [, sql] of MIGRATIONS) await db.exec(sql);
-  await db.query('insert into auth.users (id) values ($1), ($2)', [A, B]);
+  db = await startTestServer([A, B]);
 }, 60_000);
 
 describe('RLS: cada usuário só vê o que é seu', () => {

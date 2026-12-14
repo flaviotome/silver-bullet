@@ -4,7 +4,9 @@ import { appUrl } from './data/auth';
 import { openStore, safeKeyValue, type StoreKind } from './data/open-store';
 import { cloudConfig } from './data/supabase';
 import { createSupabaseAuth } from './data/supabase-auth';
+import { DexieStore } from './data/dexie-store';
 import { bindAccount } from './ui/account';
+import { bindSync } from './ui/sync';
 import { submit } from './ui/actions';
 import { bindBackup } from './ui/backup';
 import { $ } from './ui/dom';
@@ -62,6 +64,7 @@ async function start(): Promise<void> {
   // 2. Abre o banco e passa a ouvir os dados.
   const { store, kind, migrated } = await openStore(kv, persistent);
   services.store = store;
+  if (cloud && services.auth && store instanceof DexieStore) bindSync(services.auth, store, cloud);
   const [pill, note] = STORAGE_LABEL[kind];
   $('#pill').className = `pill${kind === 'indexeddb' ? ' on' : ''}`;
   $('#pill').lastElementChild!.textContent = pill;

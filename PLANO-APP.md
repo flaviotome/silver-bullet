@@ -6,7 +6,7 @@
 
 **App publicado (teste):** https://flaviotome.github.io/silver-bullet/ (instalável, offline; dados só no aparelho, sem IA ainda)
 
-**Próximo passo:** **Fase 2.** Fechar a 2.3: 🤝 testar o login por link (PC) e 👤 criar a variável `SUPABASE_PUBLISHABLE_KEY` no GitHub. Em paralelo dá para seguir com 🤖 2.4 (motor de sync), que não depende do teste. Pode ser feito a qualquer momento, sem servidor: I.1 (botão "Adicionar ao Google Agenda").
+**Próximo passo:** **Fase 2.** 🤝 Testar login + sync de verdade (2.3 e 2.4): entrar por link no PC, criar algo, entrar em outro navegador e ver chegar. 👤 Variável `SUPABASE_PUBLISHABLE_KEY` no GitHub. Depois, 🤖 2.5 (indicador no topo, troca de conta). Sem servidor, a qualquer momento: I.1.
 
 ---
 
@@ -169,8 +169,18 @@ Sync próprio (decisão de 2026-12-07). Como funciona:
   - [ ] 👤 SMTP próprio (ex.: Resend) → 🤖 reativar modelos e código. Obrigatório antes de abrir o app para outras pessoas
   - [ ] 👤 Google: cliente OAuth no Google Cloud, colado no Supabase (Authentication → Providers). Apple: depende da conta de desenvolvedor (5.1)
   - Limite: o e-mail embutido do Supabase manda ~2 e-mails por hora, em inglês, e só para membros da organização
-- [ ] 2.4 🤖 Motor de sync no app: nova versão do esquema Dexie (`versions`, fila de envio, cursor), push, pull, Realtime; o contrato de testes continua valendo
+- [x] 2.4 🤖 Motor de sync no app: nova versão do esquema Dexie (`versions`, fila de envio, cursor), push, pull, Realtime; o contrato de testes continua valendo
+  - [x] Dexie **versão 2**: tabelas `versions` (horário por campo, e a linha marcada como excluída), `outbox` (fila, um item por registro) e `meta` (cursor, usuário). Toda escrita do `DexieStore` versiona só os campos que mudaram, na mesma transação. Ao atualizar da versão 1, tudo que já existe entra na fila
+  - [x] `data/sync.ts` (`SyncEngine`): envia a fila em lotes de 200 por upsert, depois puxa por tabela com cursor `updated_at` menos 1 min de folga e paginação por (`updated_at`, chave). Mescla por campo no aparelho igual ao servidor (empate fica com o servidor). Linha recusada pelo servidor sai da fila e é contada, sem travar as outras. Falha → tenta de novo em 5 s, 10 s… até 5 min
+  - [x] quando sincroniza: ao entrar, 1,5 s depois de cada mudança local, aviso do Realtime, voltar a ficar online, voltar para a aba e a cada 5 min com a aba visível
+  - [x] primeiro login com dados no aparelho: sobe tudo e junta com o que já está na conta, sem apagar (adianta parte da 2.5)
+  - [x] preferências vindas de outro aparelho mudam o layout na hora (com transição); correções recarregam
+  - [x] estado na seção Conta: "Sincronizado", "N alterações para enviar", "Sem conexão", "Não sincronizou · tentando de novo"
+  - [x] testes contra o servidor de verdade: `data/test-pg.ts` sobe o PGlite com a migração e simula o PostgREST; dois aparelhos convergem (campos diferentes, mesmo campo, exclusão, preferências, correções, RLS entre usuários, linha recusada, paginação, offline). 141 testes
+  - [x] formato das consultas conferido na API real (sem login: "permission denied", não erro de sintaxe)
+  - Não testado com login real (depende do teste da 2.3). Troca de conta no mesmo aparelho: os dados locais vão para a conta nova; decidir na 2.5
 - [ ] 2.5 🤖 Indicador de sync ("sincronizado", "pendente", "offline") e primeiro login num aparelho que já tem dados (juntar, sem apagar nada)
+  - já feito na 2.4: juntar no primeiro login; texto do estado na seção Conta. Falta: indicador no topo (no lugar de "Salvo neste aparelho"), aviso de login vencido, e o que fazer ao trocar de conta no mesmo aparelho
 - **Pronto quando:** dois aparelhos com a mesma conta veem as mesmas entradas, inclusive depois de ficar offline.
 
 ### Fase 3 — IA no servidor
@@ -305,3 +315,4 @@ Quase todas precisam de servidor: funções, agendamento (cron) e segredos. Por 
 | 2026-12-14 | Juntados os históricos das duas máquinas: a seção "Integrações" (feita em 04/12 e não enviada) entrou sobre a Fase 2. I.2 passa a pedir migração SQL nova, porque a 2.2 já está aplicada | 🤖 2.3 / 2.4; I.1 a qualquer momento |
 | 2026-12-14 | Tarefa 2.3 (código): seção Conta com login por código/link no e-mail, Google e Apple prontos para ligar, sair, volta do link, offline; configuração e modelos de e-mail do Supabase no repositório; 110 testes. Falta o dono logar a CLI e pôr a chave no GitHub para o login funcionar de verdade | 👤 `supabase login` + variável no GitHub; 🤖 `config push`; 🤝 testar |
 | 2026-12-14 | CLI do Supabase ligada nesta máquina; config de login enviada (URLs, código de 6 dígitos). Modelos de e-mail recusados no plano grátis sem SMTP → dono escolheu só link por enquanto; código atrás de `VITE_AUTH_CODE`. Teste real adiado | 🤝 testar o link; 👤 variável no GitHub; 🤖 2.4 |
+| 2026-12-14 | Tarefa 2.4: Dexie v2 com versões por campo, fila e cursor; `SyncEngine` (push em lotes, pull com folga e paginação por chave, mescla por campo, recusa sem travar, espera crescente); Realtime e gatilhos; estado na seção Conta. Testado com dois aparelhos contra o PGlite com a migração real; 141 testes. Falta o teste com login real | 🤝 testar login + sync; 👤 variável no GitHub; 🤖 2.5 |

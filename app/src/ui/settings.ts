@@ -67,6 +67,11 @@ function smooth(fn: () => void): void {
   setTimeout(() => r.classList.remove('theming'), 420);
 }
 
+export function applyRemotePrefs(p: Prefs): void {
+  state.prefs = normalizePrefs(p);
+  smooth(() => { applyPrefs(); requestRender(); });
+}
+
 let saveTimer = 0;
 export function savePrefs(): void {
   clearTimeout(saveTimer);
